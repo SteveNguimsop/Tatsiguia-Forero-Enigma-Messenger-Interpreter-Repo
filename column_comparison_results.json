@@ -1,0 +1,85 @@
+{
+  "observed_utc": "2026-12-08T05:13:58.236297+00:00",
+  "steve_revision": "c4f27b05ccae9c57f8fb9f69319a9f01e99cef48",
+  "snapshot_sha256": {
+    "KRCCBreaker.py": "d7da9b66685f62635329e072cc01f9e150019ab0153c628fcad0f27db9c75974",
+    "test_KRCCBreaker.py": "b7786181d898c24eed2ddcec5c59f39ba71636f57c69482a48e0b291701212de",
+    "CipherBreaker.py": "f44c10f5230f0001b62d5c337329f24e619ad180ca81ef02004c4cd7531c7241",
+    "RotatingCaesarCipher.py": "4702d58167628e265ebcbd5887a4b8e315e29d653bee516625a290935b828b45",
+    "english_words.txt": "41dd88c96c9294ecb8845e8e9355bdfcb63d84f932ae45c56ebf50db3b472654"
+  },
+  "benchmark_sha256": "638c1037bda2adcd152d21188c37571d404ac8caad6a73ed5f174b9dc171eafd",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "conditions": "Same computer, dictionary and saved three k=5 ciphertexts; serial trials after Steve tests; default max_k=12; known Alice/Bob names; keys and true k not supplied; perf_counter around crack only. Different date from exhaustive run; uncontrolled OS load/power. No exhaustive rerun.",
+  "tests": {
+    "run": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "output": "test_bracket_format_k1_to_8 (test_KRCCBreaker.TestCrack.test_bracket_format_k1_to_8) ... ok\ntest_finds_the_right_k (test_KRCCBreaker.TestCrack.test_finds_the_right_k) ... ok\ntest_gibberish_is_not_marked_solved (test_KRCCBreaker.TestCrack.test_gibberish_is_not_marked_solved) ... ok\ntest_k5_is_fast (test_KRCCBreaker.TestCrack.test_k5_is_fast) ... ok\ntest_max_k_limits_search (test_KRCCBreaker.TestCrack.test_max_k_limits_search) ... ok\ntest_no_letters (test_KRCCBreaker.TestCrack.test_no_letters) ... ok\ntest_other_groups_format (test_KRCCBreaker.TestCrack.test_other_groups_format) ... ok\ntest_short_message (test_KRCCBreaker.TestCrack.test_short_message) ... ok\ntest_without_speaker_names (test_KRCCBreaker.TestCrack.test_without_speaker_names) ... ok\ntest_solved_filename (test_KRCCBreaker.TestFilenames.test_solved_filename) ... ok\ntest_speakers (test_KRCCBreaker.TestFilenames.test_speakers) ... ok\ntest_break_result_thresholds (test_KRCCBreaker.TestFilesAndCommandLine.test_break_result_thresholds) ... ok\ntest_crack_file_uses_names_from_filename (test_KRCCBreaker.TestFilesAndCommandLine.test_crack_file_uses_names_from_filename) ... ok\ntest_main_prints_result (test_KRCCBreaker.TestFilesAndCommandLine.test_main_prints_result) ... ok\ntest_main_without_arguments_shows_usage (test_KRCCBreaker.TestFilesAndCommandLine.test_main_without_arguments_shows_usage) ... ok\ntest_assignment_example_3_5 (test_KRCCBreaker.TestKRCCMath.test_assignment_example_3_5) ... ok\ntest_assignment_example_3_5_2 (test_KRCCBreaker.TestKRCCMath.test_assignment_example_3_5_2) ... ok\ntest_k1_matches_original_rcc (test_KRCCBreaker.TestKRCCMath.test_k1_matches_original_rcc) ... ok\ntest_non_letters_unchanged_and_do_not_advance (test_KRCCBreaker.TestKRCCMath.test_non_letters_unchanged_and_do_not_advance) ... ok\ntest_round_trip (test_KRCCBreaker.TestKRCCMath.test_round_trip) ... ok\ntest_chi_squared (test_KRCCBreaker.TestScoring.test_chi_squared) ... ok\ntest_format_ratio_any_name_without_speakers (test_KRCCBreaker.TestScoring.test_format_ratio_any_name_without_speakers) ... ok\ntest_format_ratio_both_styles (test_KRCCBreaker.TestScoring.test_format_ratio_both_styles) ... ok\ntest_format_ratio_empty (test_KRCCBreaker.TestScoring.test_format_ratio_empty) ... ok\ntest_format_ratio_wrong_names (test_KRCCBreaker.TestScoring.test_format_ratio_wrong_names) ... ok\ntest_word_ratio (test_KRCCBreaker.TestScoring.test_word_ratio) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 8.415s\n\nOK\n"
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "seconds": 0.2134875999763608,
+      "recovered_k": 5,
+      "recovered_key": [
+        12,
+        6,
+        4,
+        3,
+        20
+      ],
+      "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+      "exact_plaintext": true,
+      "exact_key": true,
+      "looks_solved": true,
+      "word_ratio": 0.85,
+      "format_ratio": 1.0,
+      "exhaustive_seconds": 465.16439370000444
+    },
+    {
+      "trial": 2,
+      "seconds": 0.2541087999998126,
+      "recovered_k": 5,
+      "recovered_key": [
+        19,
+        12,
+        5,
+        23,
+        7
+      ],
+      "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+      "exact_plaintext": true,
+      "exact_key": true,
+      "looks_solved": true,
+      "word_ratio": 0.8947368421052632,
+      "format_ratio": 1.0,
+      "exhaustive_seconds": 439.3268444999994
+    },
+    {
+      "trial": 3,
+      "seconds": 0.25296939999680035,
+      "recovered_k": 5,
+      "recovered_key": [
+        4,
+        13,
+        9,
+        25,
+        2
+      ],
+      "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+      "exact_plaintext": true,
+      "exact_key": true,
+      "looks_solved": true,
+      "word_ratio": 0.9090909090909091,
+      "format_ratio": 1.0,
+      "exhaustive_seconds": 445.85719999999856
+    }
+  ],
+  "all_exact": true,
+  "average_seconds": 0.24018859999099126,
+  "temporary_snapshot_removed_on_exit": true
+}

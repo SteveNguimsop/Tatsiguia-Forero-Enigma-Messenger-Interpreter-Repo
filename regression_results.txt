@@ -112,6 +112,6 @@ test_rejects_filenames_with_whitespace_or_control_characters (test_UserValidator
 test_round_trip (test_UserValidator.TestUsersFromFilename.test_round_trip) ... ok
 
 ----------------------------------------------------------------------
-Ran 112 tests in 8.971s
+Ran 112 tests in 11.464s
 
 OK
