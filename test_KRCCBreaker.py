@@ -251,6 +251,39 @@ class TestFilesAndCommandLine(unittest.TestCase):
         self.assertIn("looks SOLVED", printed)
         self.assertIn("[Amy]: Hey Bob", printed)
 
+    def test_write_solved_file(self):
+        with mock.patch("builtins.print"):
+            self.assertEqual(breaker_module.main(["KRCCBreaker.py", "--write", str(self.file)]), 0)
+        solved = self.folder / "Amy-Bob-SOLVED-Tatsiguia-Forero.txt"
+        self.assertEqual(solved.read_bytes().decode("utf-8"), BRACKETS)  # LF line endings
+        self.assertEqual(self.file.read_bytes().count(b"\r\n"), 3)       # original untouched
+
+    def test_write_unsolved_when_it_does_not_look_solved(self):
+        breaker = KRCCBreaker()
+        result = BreakResult(1, (0,), "Xq zvb qqkj", 1.0, 0.0, 0.0)
+        out = breaker.write_result(self.file, result)
+        self.assertEqual(out.name, "Amy-Bob-UNSOLVED-Tatsiguia-Forero.txt")
+        self.assertEqual(out.read_text(encoding="utf-8"), "Xq zvb qqkj")
+
+    def test_write_unsolved_when_over_time_limit(self):
+        result = BreakResult(1, (3,), BRACKETS, breaker_module.TIME_LIMIT_SECONDS + 1, 1.0, 1.0)
+        out = KRCCBreaker().write_result(self.file, result)
+        self.assertEqual(out.name, "Amy-Bob-UNSOLVED-Tatsiguia-Forero.txt")
+
+    def test_time_limit_is_twice_our_k5_time(self):
+        self.assertAlmostEqual(breaker_module.TIME_LIMIT_SECONDS, 900.232292)
+
+    def test_result_files_are_skipped(self):
+        solved = self.folder / "Amy-Bob-SOLVED-Tatsiguia-Forero.txt"
+        solved.write_text("[Amy]: hi\n", encoding="utf-8")
+        with mock.patch("builtins.print") as fake_print, \
+                mock.patch.object(KRCCBreaker, "crack_file") as crack_file:
+            breaker_module.main(["KRCCBreaker.py", "--write", str(solved)])
+        crack_file.assert_not_called()
+        self.assertIn("skipped", fake_print.call_args[0][0])
+        self.assertTrue(KRCCBreaker.is_result_file("x-y-UNSOLVED-Tatsiguia-Forero.txt"))
+        self.assertFalse(KRCCBreaker.is_result_file("Cc-Leigha.txt"))
+
     def test_main_without_arguments_shows_usage(self):
         with mock.patch("builtins.print") as fake_print:
             self.assertEqual(breaker_module.main(["KRCCBreaker.py"]), 1)

@@ -19,8 +19,15 @@ force, which takes minutes for k = 5), we:
 
 That is roughly 26 * k tries per column guess, so any k breaks in seconds.
 
+With --write, a result file is saved next to each input, for the
+"break each other's messages" part of Group Project 3:
+    Cc-Leigha-SOLVED-Tatsiguia-Forero.txt    decrypted conversation, or
+    Cc-Leigha-UNSOLVED-Tatsiguia-Forero.txt  best attempt, if it did not look
+                                             solved within TIME_LIMIT_SECONDS
+Pushing those files to UEMR is done by hand with git.
+
 Command line:
-    python KRCCBreaker.py path/to/Some-File.txt [more files...]
+    python KRCCBreaker.py [--write] path/to/Some-File.txt [more files...]
 """
 
 import re
@@ -35,6 +42,10 @@ ALPHABET_SIZE = 26
 WORD_PATTERN = re.compile(r"[A-Za-z]+")
 # "[Steve]: hi" (our format) or "Steve: hi" (other groups' format)
 LEADING_NAME = re.compile(r"^\s*\[?([A-Za-z][A-Za-z0-9]*)\]?\s*:")
+
+GROUP = "Tatsiguia-Forero"
+# Twice our own k = 5 exhaustive break time (450.116146 s, README-Tatsiguia-Forero.txt).
+TIME_LIMIT_SECONDS = 2 * 450.116146
 
 
 @dataclass
@@ -305,19 +316,40 @@ class KRCCBreaker:
             ciphertext = file.read().replace("\r\n", "\n")
         return self.crack(ciphertext, self.speakers_from_filename(path.name))
 
+    @staticmethod
+    def is_result_file(filename: str) -> bool:
+        return re.search(r"-(?:UN)?SOLVED-", Path(filename).name) is not None
+
+    def write_result(self, path: str | Path, result: BreakResult, group: str = GROUP) -> Path:
+        """Save the SOLVED (or UNSOLVED) file next to the encrypted file."""
+        path = Path(path)
+        solved = result.looks_solved and result.seconds <= TIME_LIMIT_SECONDS
+        out = path.with_name(self.solved_filename(path.name, group, solved))
+        with open(out, "w", encoding="utf-8", newline="\n") as file:
+            file.write(result.plaintext)
+        return out
+
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2:
+    args = argv[1:]
+    write = "--write" in args
+    files = [a for a in args if a != "--write"]
+    if not files:
         print(__doc__.strip().splitlines()[-1].strip())
         return 1
     breaker = KRCCBreaker()
-    for name in argv[1:]:
+    for name in files:
+        if KRCCBreaker.is_result_file(name):
+            print(f"===== {Path(name).name}: skipped (already a SOLVED/UNSOLVED result file)")
+            continue
         result = breaker.crack_file(name)
         verdict = "looks SOLVED" if result.looks_solved else "probably NOT solved"
         print(f"===== {Path(name).name}: k={result.k} key={result.key} "
               f"in {result.seconds:.1f}s ({verdict}; words {result.word_ratio:.0%}, "
               f"name lines {result.format_ratio:.0%})")
         print(result.plaintext.rstrip("\n"))
+        if write:
+            print(f"----- wrote {breaker.write_result(name, result).name}")
     return 0
 
 
