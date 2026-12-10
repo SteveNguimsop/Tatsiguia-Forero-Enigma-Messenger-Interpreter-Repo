@@ -1,0 +1,376 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.14",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpus": 16,
+    "cpu_details": {
+      "Name": "12th Gen Intel(R) Core(TM) i7-12650H",
+      "NumberOfCores": 10,
+      "NumberOfLogicalProcessors": 16
+    }
+  },
+  "seed": 4163,
+  "trials_per_k": 3,
+  "budget_seconds_per_trial": 1800.0,
+  "threshold_seconds": 180,
+  "messages": [
+    "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+    "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+    "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n"
+  ],
+  "message_lengths": [
+    121,
+    113,
+    116
+  ],
+  "started_utc": "2026-12-05T03:45:10.693638+00:00",
+  "source_sha256": {
+    "benchmark_krcc.py": "92ec1e208a00f657dc834d6eac8d085bc2dbad11e85018b9a515cd94e1514a5c",
+    "KCipherBreaker.py": "8fb2384727288f39b985df37ba7157aa628b4cd29f92aecb6199497d7f669c36",
+    "KRotatingCaesarCipher.py": "8b08c070a8de37cdc7119369664003e8e9ce153fb3de723c16e6f5d57ecf2136",
+    "CipherBreaker.py": "4c53c48f3c9a289b49bd146b147043329cd06fd8dc4f42022cfd662db777f511"
+  },
+  "dictionary_sha256": "62f072eea2d29c56d772790ad190853ee7079ba601af87543ca2ff6ab0da911f",
+  "method": "Full lexicographic search of 26**k keys; format, words, frequency ranking; known k and speaker names; no key/plaintext oracle inside search.",
+  "conditions": "Single process, serial trials, no deliberate delays; no concurrent agent tests or heavy work. OS load and power settings uncontrolled. Setup/encryption excluded from perf_counter interval. Same three-message cycle for every k.",
+  "results": [
+    {
+      "k": 1,
+      "keyspace": 26,
+      "trials": [
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            17
+          ],
+          "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "trial": 1,
+          "keys": [
+            17
+          ],
+          "seconds": 0.0011609000066528097,
+          "candidates": 26,
+          "plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "ciphertext": "[Rthsl]: Ftric Gko, emq zy xgxdjfp awbdh jjpyp htibvmaz?\n[Vzd]: Rot, taieo sxl ngugshp asoqv uyf mrf zxmvenhr rd yzvtky.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            23
+          ],
+          "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "trial": 2,
+          "keys": [
+            23
+          ],
+          "seconds": 0.001120400003856048,
+          "candidates": 26,
+          "plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "ciphertext": "[Xfzqp]: Kfp xkn resuk ufz zdyncrrh nf qwixu skfeebva?\n[Cmw]: Qte, fk fak mkiog yqfamxrb hjucm krtxuo ok ziwoid.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            6
+          ],
+          "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "trial": 3,
+          "keys": [
+            6
+          ],
+          "seconds": 0.0010670000046957284,
+          "candidates": 26,
+          "plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "ciphertext": "[Gxaai]: Kha awi legpq dsb jdg mlum uz emrnqu owfhits?\n[Tmf]: Iuo, vps negozcv cqef bc legp lfi lekm ibx oad fmxoi.\n"
+        }
+      ],
+      "average_recovery_seconds": 0.0011161000050681953
+    },
+    {
+      "k": 2,
+      "keyspace": 676,
+      "trials": [
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            14,
+            10
+          ],
+          "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "trial": 1,
+          "keys": [
+            14,
+            10
+          ],
+          "seconds": 0.028028400003677234,
+          "candidates": 676,
+          "plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "ciphertext": "[Ovkwu]: Lizdm Hwv, szg sq waczudg atdgl spegk ruuijzqs?\n[Nyx]: Wke, rribq vbu tvcbcib hgbgo mxz rnq xomsgqla xs gufuwf.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            21,
+            11
+          ],
+          "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "trial": 2,
+          "keys": [
+            21,
+            11
+          ],
+          "seconds": 0.02688069999567233,
+          "candidates": 676,
+          "plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "ciphertext": "[Vwyyp]: Jgf zrq pihzq acg nldwybes rr ljulx hevpvdnt?\n[Vwq]: Row, bt cai djqof zghhpvvq mpazt yzygqy bv durbur.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            14,
+            11
+          ],
+          "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "trial": 3,
+          "keys": [
+            14,
+            11
+          ],
+          "seconds": 0.025487799997790717,
+          "candidates": 676,
+          "plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "ciphertext": "[Owkyu]: Hvw qra fyzli bjb zfv qzaz cl oxdxed eexoczo?\n[Ykj]: Ixq, xtt teonjah zeav wu fyzl ddz lumb mpd bip pxjyw.\n"
+        }
+      ],
+      "average_recovery_seconds": 0.026798966665713426
+    },
+    {
+      "k": 3,
+      "keyspace": 17576,
+      "trials": [
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            3,
+            2,
+            8
+          ],
+          "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "trial": 1,
+          "keys": [
+            3,
+            2,
+            8
+          ],
+          "seconds": 0.7089408000028925,
+          "candidates": 17576,
+          "plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "ciphertext": "[Dnqii]: Xnrja Juq, kfw ia hsiryzh szxyt jhkcq lbmohtwp?\n[Fex]: Ecr, jxkxu yta xfsuuoh fikyu ujn qfw homhywxo jx yatwua.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            12,
+            6,
+            6
+          ],
+          "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "trial": 2,
+          "keys": [
+            12,
+            6,
+            6
+          ],
+          "seconds": 0.6736633999971673,
+          "candidates": 17576,
+          "plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "ciphertext": "[Mroaq]: Okf qks zzmra drk xeeasstm jw knogg nimorduc?\n[Zan]: Iwk, sc air wnene jeyaplgt qnbgf gqbiol oz lxgpmi.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            2,
+            10,
+            5
+          ],
+          "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "trial": 3,
+          "keys": [
+            2,
+            10,
+            5
+          ],
+          "seconds": 0.8052072999998927,
+          "candidates": 17576,
+          "plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "ciphertext": "[Cvngy]: Kxi nwi loyck nsf lqu glsy hh imjjdw cwrnvpq?\n[Tsv]: Vkw, vps aoyotmi gset vp jqgx psa hema vnd owb ssnoy.\n"
+        }
+      ],
+      "average_recovery_seconds": 0.7292704999999842
+    },
+    {
+      "k": 4,
+      "keyspace": 456976,
+      "trials": [
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            14,
+            3,
+            16,
+            19
+          ],
+          "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "trial": 1,
+          "keys": [
+            14,
+            3,
+            16,
+            19
+          ],
+          "seconds": 19.66305529999954,
+          "candidates": 456976,
+          "plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "ciphertext": "[Ooyvg]: Nkxbx Xtf, mdc ot ovklaxa vnwmp ahwtg iyqszpvq?\n[Cal]: Iys, orvbw jng ixnzayl rnfpk cph zmw eiummwci ck gqjyfp.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            1,
+            1,
+            11,
+            1
+          ],
+          "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "trial": 2,
+          "keys": [
+            1,
+            1,
+            11,
+            1
+          ],
+          "seconds": 16.687145200005034,
+          "candidates": 456976,
+          "plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "ciphertext": "[Bmtdg]: Ewp brb evmfk ymh musscvyj aw kvibb oxwyxbzh?\n[Szn]: Kge, jr pnb grisn cdwunxvi fwlwh kvaphf iz zmdavu.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            17,
+            10,
+            16,
+            22
+          ],
+          "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "trial": 3,
+          "keys": [
+            17,
+            10,
+            16,
+            22
+          ],
+          "seconds": 17.38017080001009,
+          "candidates": 456976,
+          "plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "ciphertext": "[Rvyym]: Uxw xsq fuopi mmt zfm wzpe wl sqlxxk aefjmzl?\n[Hij]: Uuc, xue teemxam mgap xk fhop dbc duzs spf gcp gqryc.\n"
+        }
+      ],
+      "average_recovery_seconds": 17.910123766671557
+    },
+    {
+      "k": 5,
+      "keyspace": 11881376,
+      "trials": [
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            12,
+            6,
+            4,
+            3,
+            20
+          ],
+          "recovered_plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "trial": 1,
+          "keys": [
+            12,
+            6,
+            4,
+            3,
+            20
+          ],
+          "seconds": 465.16439370000444,
+          "candidates": 11881376,
+          "plaintext": "[Alice]: Hello Bob, are we meeting after class tomorrow?\n[Bob]: Yes, bring the project notes and the homework to school.\n",
+          "ciphertext": "[Mrmfy]: Fqtrc Lgn, jza uu ygmxccc uprwh ibcnc lksmvvqg?\n[Cmr]: Gsw, ttwfn fvy lbujecg nazii ulp bas rgyaekpa sq agbqkf.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            19,
+            12,
+            5,
+            23,
+            7
+          ],
+          "recovered_plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "trial": 2,
+          "keys": [
+            19,
+            12,
+            5,
+            23,
+            7
+          ],
+          "seconds": 439.3268444999994,
+          "candidates": 11881376,
+          "plaintext": "[Alice]: Can you bring the homework to class tomorrow?\n[Bob]: Yes, we can study together after school on friday.\n",
+          "ciphertext": "[Txnzl]: Oyx scz lgzie pbs jfudhxbe xw sogbx qkectvda?\n[Unm]: Guq, sw dcq lsorg jutegurx mxdyq qzopgv qr ncekbn.\n"
+        },
+        {
+          "status": "complete",
+          "correct": true,
+          "recovered_keys": [
+            4,
+            13,
+            9,
+            25,
+            2
+          ],
+          "recovered_plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "trial": 3,
+          "keys": [
+            4,
+            13,
+            9,
+            25,
+            2
+          ],
+          "seconds": 445.85719999999856,
+          "candidates": 11881376,
+          "plaintext": "[Alice]: Are you ready for the exam on monday morning?\n[Bob]: Yes, the teacher said to read the book and our notes.\n",
+          "ciphertext": "[Eyrbg]: Irw wsg efxjo fyn bbr xskk op gapqlr aurhadq?\n[Ors]: Qss, fxy lrvrdar wogd gb eeed ptg jbtv ezd cex dbqna.\n"
+        }
+      ],
+      "average_recovery_seconds": 450.11614606666745
+    }
+  ],
+  "selected_k": 5,
+  "finished_utc": "2026-12-05T04:08:37.065009+00:00"
+}
