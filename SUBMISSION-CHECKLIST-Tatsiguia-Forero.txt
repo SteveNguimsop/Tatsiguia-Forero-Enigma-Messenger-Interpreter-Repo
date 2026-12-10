@@ -1,0 +1,171 @@
+USAO Enigma Messenger - Group Project 3 submission audit
+Steve Nguimsop Tatsiguia / Juan Forero | December 10, 2026
+
+REVIEW SCOPE
+Latest integrated code: project3 at 824bd7b283a09c4a932df7ec6c4081cc1f5ba209.
+Initial audit used 0367fec; the local branch was fast-forwarded to include Steve's
+concurrent result-writer addition. No remote project3/main update was performed.
+Finalization branch: project3-finalization, based directly on that commit.
+Evidence: integrated source/tests, saved benchmark/comparison JSON, supplied
+assignment checklist and Steve's email, GitHub repository metadata, and the
+synthetic local run in submission_verification.json. No class messages were read.
+The original professor handout, course submission portal and delivery receipts
+were not supplied. Exact requirements beyond the user's checklist cannot be
+independently certified. This audit is not a claim of complete course submission.
+
+STATUS TERMS
+VERIFIED = Completed and verified within the stated scope.
+REPORTED = Completed according to available evidence but not independently verified.
+PENDING = Still requires work or evidence from the group.
+BLOCKED = Verification cannot proceed with the available authorization/evidence.
+
+REQUIREMENT-BY-REQUIREMENT AUDIT
+01 VERIFIED - Public UEMR exists at qtranokc/USAO-Enigma-Messenger-Repo.
+   GitHub metadata confirmed public visibility; its message contents were not read.
+02 VERIFIED - Separate public interpreter repository exists at
+   SteveNguimsop/Tatsiguia-Forero-Enigma-Messenger-Interpreter-Repo.
+03 VERIFIED - Alphabetical user-to-user filenames: UserValidator and tests;
+   local end-to-end Alice-Bob.txt, with case-insensitive lookup preserved.
+04 VERIFIED - ASCII alphanumeric usernames beginning with an ASCII letter;
+   invalid input/self-recipient rejected in tests and synthetic application flow.
+05 VERIFIED - '[user]: message' formatting and one-line message normalization.
+06 VERIFIED - Conversations saved through k=5 encryption, with a serious caveat:
+   periodic letters and all nonletters remain unchanged. Encryption is not secrecy.
+07 VERIFIED - Nonzero random key tuples; valid prior same-k tuple excluded;
+   incompatible previous legacy key ignored; current encrypt/decrypt validation kept.
+08 VERIFIED - Create/read/append/re-encrypt on adequate synthetic conversations;
+   legacy k=1 compatibility/upgrade. Ambiguous short text is not guaranteed correct.
+09 VERIFIED - Git pull/commit/push against disposable LOCAL remotes and permission
+   denial tests. Public app delivery between computers was not tested in this run.
+10 VERIFIED - Required application modules present: MessengerApp, UserValidator,
+   ConversationManager, GitRepositoryManager, RotatingCaesarCipher, CipherBreaker,
+   KRotatingCaesarCipher, KRCCBreaker, KCipherBreaker; experimental entry point kept.
+11 VERIFIED - Original Group Project 1 UML and v1 PDFs preserved byte-for-byte;
+   updated four-page Project 3 PDF plus editable source supplied.
+12 VERIFIED - Integrated unittest suite discovered and safely exercised; see test
+   qualifications below. Two destructive recovery tests were deliberately skipped.
+13 VERIFIED - Helpers present: english_words.txt (437 unique entries), benchmark
+   script/results, isolated test runner, comparison script/evidence, README files.
+14 VERIFIED - Generalized k-RCC formula and professor examples, encrypt/decrypt,
+   random keys and legacy behavior in source/tests. No cipher redesign performed.
+15 VERIFIED - Minimum k=5 under the group's EXHAUSTIVE implementation/conditions:
+   15 exact recoveries, smaller-k means below 180 s, k=5 mean 450.116146 s.
+   This is not a universal minimum against stronger attacks or arbitrary inputs.
+16 VERIFIED - README-Tatsiguia-Forero.txt reports k, methodology, all timings,
+   900.232292 s double-time limit, historical 0.240189 s column mean, limitations.
+17 VERIFIED - Integrated production defaults save at k=5 and read with KRCCBreaker.
+   recover() adapter and previous-key fix are implemented; not pending integration.
+18 PENDING - SOLVED/UNSOLVED exercise and submission evidence. No such artifacts
+   were present in the inspected interpreter branch trees. UEMR was not searched;
+   Steve may have separate authorized results, which must be provided/verified.
+19 BLOCKED - Professor collaborator invitation/acceptance verification. No receipt
+   or accepted-invitation evidence exists in supplied project materials. A read-only
+   permission check for UEMR owner qtranokc returned 403 'Resource not accessible by
+   integration'. This does NOT establish that the professor lacks access or was not
+   invited, and qtranokc's identity as the intended professor account was not separately
+   confirmed. Steve (repository owner) must verify the correct account and status.
+
+ADDITIONAL COORDINATION CLAIMS
+REPORTED - Steve says 175 tests passed on his environment. We found all 175 but
+   cannot independently claim 175 passed while excluding two prohibited tests.
+REPORTED - Steve says other groups' tested messages use k=1 and his attack is fast.
+   No class-message recovery was performed here; this is not a universal attack proof.
+REPORTED - The group chose exhaustive timing to select k=5. No professor approval
+   of that interpretation has been verified. README states both measured methods.
+PENDING - Coordinated Project 3 between-computer messaging/read/reply confirmation.
+   Three local clones are integration evidence, not proof of Steve's computer reading.
+BLOCKED - Leigha's reported 'you have been HACKED' evidence remains unavailable;
+   source contains filename examples only. No plaintext/timing/key was reconstructed.
+REPORTED - Steve's exact 'we now' visible-text example lacks a provided fixture.
+   The general zero-shift weakness was independently verified on existing synthetic data.
+
+TEST EVIDENCE AND RESTRICTIONS
+Initial run: 175 discovered; 173 executed, 171 passed, 2 setup errors, 2 skipped;
+24.030 seconds. The empty Git template omitted hooks/pre-receive's parent directory
+needed by new permission-denial tests. The runner also disabled local fixture hooks.
+Correction: an empty local hooks directory is created from the isolated template;
+only repository-local fixture hooks are used, with global/system configuration disabled.
+--no-conflict-recovery skips the two tests below and blocks Git reset commands.
+No application source or test expectation was changed.
+
+Corrected pre-documentation run: 173 passed, 0 failures/errors, 2 skipped, 26.110 s.
+The 0367fec post-documentation run also passed 173 with two skips in 43.855 s.
+Steve then added five result-writer tests at 824bd7b, increasing discovery to 180.
+Final latest-source run: 180 discovered, 178 executed/passed, 0 failures, 0 errors,
+2 deliberate skips, 49.832 seconds. Full output: finalization_regression.txt.
+Command: python -B run_local_tests.py --no-conflict-recovery
+Skipped original tests:
+- TestCommitAndPush.test_conflict_on_same_file_raises_and_resets
+- TestAccessDenied.test_pull_recovers_when_unsent_message_conflicts
+Reason: explicit user restriction against destructive Git conflict recovery.
+
+Separate minimal end-to-end audit: verify_final_submission.py; all assertions passed.
+Three temporary clones, one local bare remote, four local commits; file-only protocol;
+no resets/rebases/network; temporary repositories removed. Check output:
+submission_verification.json. This also records the short-message counterexamples
+and zero-shift windows, and verifies the preserved 15 benchmark records without reruns.
+
+KNOWN LIMITS, NOT SILENTLY FIXED
+- Column recovery has no deadline and may accept wrong plaintext with perfect format
+  scores. Even names/speaker order can be wrong for extremely short names/messages.
+- Existing Git conflict paths can discard unsent work using reset --hard. They were
+  inspected but not executed. Access-denied pushes do preserve local commits.
+- Main does not catch every recovery/file exception. Raised recovery errors occur
+  before saving; a plausible incorrect guess need not raise an error at all.
+- The 30 s timeout is only for the exhaustive experimental path. It is not a
+  production timeout. save_conversation's int annotation is stale for tuple returns.
+- Periodic unchanged blocks: ASCII-letter positions 126-130, 256-260, 386-390 at k=5.
+  Count speaker names, skip punctuation/whitespace/digits/non-ASCII; not raw indexes.
+- Historical 0.240189 s comparison used c4f27b0, before the new cribs/fast path.
+  No new production benchmark replaces those preserved historical measurements.
+
+RESULT-WRITER VERIFICATION
++ At 824bd7b Steve added --write, write_result(), is_result_file() and five tests.
++ Synthetic tests verify SOLVED output, low-confidence/over-time UNSOLVED output,
+  correct surname suffix, original-file retention and skipping result-file inputs.
++ The constant 900.232292 s is checked AFTER crack returns; it does not interrupt
+  a running search. Output contains best-attempt text only, not a timing log.
++ Existing output can be overwritten. The original input is retained. The tool
+  does not push. A heuristic SOLVED label can be wrong, as verified short cases show.
++ This implements the helper, not the actual other-groups exercise/submission.
+
+SOLVED/UNSOLVED ARTIFACT CHECKLIST (NOT FABRICATED SUBMISSIONS)
+[ ] Obtain the original handout/authorized target list and confirm exercise scope.
+[ ] Ask Steve for any already completed, authorized result files and logs first.
+[ ] For each required authorized target, record the original basename and evidence
+    of permission to inspect it. Do not modify the original conversation file.
+[ ] Apply the agreed 900.232292 s limit (twice exhaustive mean) and record actual
+    method, elapsed time, outcome and any required key/recovery explanation.
+[ ] Use <original-stem>-SOLVED-Tatsiguia-Forero.txt for a supported successful outcome,
+    or <original-stem>-UNSOLVED-Tatsiguia-Forero.txt for a genuinely unsuccessful attempt.
+    A missing attempt is not an UNSOLVED result. A timeout is not a successful recovery.
+[ ] Confirm exact required file contents, target count, destination and publication
+    authorization from the handout. No universal target roster was supplied here.
+[ ] Publish only the explicitly authorized result artifacts through the required
+    submission channel, then preserve commit/submission receipts. No private content
+    should be disclosed merely because a conversation is publicly accessible.
+[ ] Obtain approved evidence for Leigha's reported result, if part of the exercise.
+
+OWNER ACTIONS BEFORE CLAIMING FULL COMPLETION
+Steve:
+- Review this branch and integrate its documentation/runner/evidence into project3
+  through the agreed workflow. Nothing here was merged into project3 or main.
+- Confirm the professor's exact account, collaborator role and invitation status
+  in repository settings; provide evidence, without sending duplicate invitations.
+- Supply already prepared authorized exercise results and the required source handout;
+  coordinate any missing SOLVED/UNSOLVED attempts/submission with Juan.
+- Arrange a real Project 3 between-computer check if required; confirm read/reply.
+Juan:
+- Review the checklist and final published branch; confirm the submission branch/URL.
+- Obtain the remaining handout/invitation/result evidence from Steve and complete
+  the authorized group exercise/submission steps with him.
+- Submit the required final repository/artifacts to the course system and retain
+  the receipt. Do not equate branch publication with submission acceptance.
+
+INTEGRATION HANDOFF
+This branch is a direct descendant of project3 at 824bd7b. It should be reviewed
+for a fast-forward/ordinary approved integration only if project3 has not moved;
+otherwise compare the new changes and resolve overlaps without overwriting Steve.
+No merge commit or PR was created by this task; only a local fast-forward incorporated Steve's update. Main remains untouched.
+READY FOR REVIEW: yes. VERIFIED COMPLETE COURSE SUBMISSION: no; items 18 and 19
+and submission receipts remain unresolved. Avoid further optimization/refactoring.

@@ -1,19 +1,24 @@
 USAO Enigma Messenger - Software Engineering Group Project 3
 Steve Nguimsop Tatsiguia / Juan Forero
-README-Tatsiguia-Forero.txt | Review: December 7, 2026
+README-Tatsiguia-Forero.txt | Finalization: December 10, 2026
 
-1. PURPOSE AND BRANCH STATUS
-Extend the Project 2 messenger with k-Rotating Caesar Cipher (k-RCC), measure
-unknown-key recovery, and compare recovery methods. This is educational
-cryptography, not a secure messaging system.
+1. PURPOSE AND INTEGRATED BRANCH
+Project 3 generalizes the Project 2 messenger to k-Rotating Caesar Cipher,
+measures exhaustive unknown-key recovery, and compares a faster column attack.
+This is educational cryptography, not a secure messaging system.
 
-Juan's branch: project3-development, based on Project 2 commit 9fc550d.
-Implementation publication commit: 0c8c9d58f53e77ded0d84fbfce16cb1bb1b8582b.
-Remote main inspected at a7adfcf93e67140b0dace1b58a14cec41f8f4d9b.
-Steve's branch inspected at c4f27b05ccae9c57f8fb9f69319a9f01e99cef48.
-No merge/rebase was performed. Original production source, Project 2 tests,
-README.md, dictionary, and the two original UML PDFs are unchanged on this branch.
-No UEMR conversations were accessed or published during this work.
+Steve integrated the project on project3 at
+824bd7b283a09c4a932df7ec6c4081cc1f5ba209 (including the December 10 result writer).
+The original review started at 0367fec; this branch was safely fast-forwarded
+to include Steve's concurrent addition before final verification:
+project3-finalization. It contains both earlier branches, including Juan's
+0c8c9d5 implementation and 9822d90 documentation commits and Steve's c4f27b0 tool.
+Remote main remains a7adfcf, project3-development 9822d90, project3-steve c4f27b0.
+No remote main/project3 merge or overwrite is performed by this finalization task.
+Only documentation, UML, verification evidence and a narrowly scoped test-runner
+correction are changed here. Production source remains Steve's integrated code.
+Both repositories are public, independently verified from GitHub metadata.
+No classmates' messages were accessed, decrypted or published in this task.
 
 2. ORIGINAL ROTATING CAESAR CIPHER
 For letter number n (starting at 1), RCC uses shift n*s modulo 26.
@@ -35,13 +40,20 @@ k=1 matches the previous cipher for every shift 0..25.
 3-RCC keys (3,5,2): shifts 3,5,2,6,10,4,...; AAAAAA -> DFCGKE.
 These examples and legacy compatibility are asserted by unit tests.
 
-5. RANDOM KEYS AND INPUT VALIDATION
+5. RANDOM KEYS AND PREVIOUS-KEY FIX
 KRotatingCaesarCipher(k=1, rng=None) requires a positive integer k (not bool).
-validate_keys accepts exactly k integers from 0 through 25, rejecting bools.
-random_keys uses SystemRandom by default; each component is in 1..25. Repeated
-components are allowed. The previous complete tuple is excluded when supplied.
-Zero keys are accepted for interoperability and included in recovery searches.
-An injected seeded random.Random is used for reproducible experiments only.
+validate_keys accepts exactly k integers in 0..25, rejecting bools. Encryption
+and decryption still validate the supplied key. random_keys uses SystemRandom;
+each component is 1..25. Components may repeat; a valid previous complete tuple
+of the same length is excluded. random_shift is its compatibility alias.
+
+Steve fixed random_keys so an incompatible previous key is ignored instead of
+raising ValueError. This permits an old integer shift (or one-element tuple)
+from k=1 recovery to be followed by a new k=5 save. The implementation catches
+any ValueError from validating previous, so malformed previous values are also
+ignored. It does not weaken encrypt/decrypt key validation. Existing tests cover
+integer, other-length tuple and malformed previous keys; local integration also
+verified the legacy-to-k=5 transition. Seeded randomness is for experiments only.
 
 6. EXHAUSTIVE RECOVERY
 KCipherBreaker(k=1, timeout=30.0).crack(ciphertext, speakers=()) returns
@@ -55,13 +67,17 @@ oracle or artificial delay is used. A deadline raises TimeoutError instead of
 returning a partial guess. Empty/nonletter-only text returns unchanged with
 zero keys and no search. Ranking is heuristic, not proof of correct plaintext.
 
-7. HARDWARE AND SOFTWARE
-Intel Core i7-12650H; 10 physical cores; 16 logical processors.
+7. HARDWARE, SOFTWARE AND HISTORICAL SOURCE
+Benchmark computer: Intel Core i7-12650H; 10 physical cores; 16 logical CPUs.
 Windows 11 build 26300; CPython 3.12.14. Application code uses the standard library.
-Dictionary: 437 unique words. Source/dictionary SHA256 hashes and full hardware
-metadata are recorded in benchmark_results.json. Hashes describe original local
-bytes; Windows Git checkout line-ending conversion may change a byte hash without
-changing code. Compare LF-normalized text if reviewing a fresh CRLF checkout.
+Dictionary: 437 unique words. Full hardware metadata and original source/dictionary
+SHA256 hashes remain in benchmark_results.json.
+The recorded measurements describe the pre-integration exhaustive implementation,
+not a fresh measurement of the updated production breaker. Historical source is
+available at 0c8c9d5/9822d90. KRotatingCaesarCipher.random_keys changed during
+integration; the rotation equation and exhaustive search were not redesigned.
+Byte hashes can also differ after LF/CRLF checkout conversion. Preserve the JSON
+records and compare the corresponding historical source, not unrelated new bytes.
 
 8. EXPERIMENTAL CONDITIONS
 Three independent random key tuples per k, seed 4163, using the same three
@@ -93,83 +109,131 @@ All 15 recovered the exact original plaintext. Full-precision values, keys,
 ciphertext, recovered plaintext, counts and correctness are in benchmark_results.json.
 Each k=5 exhaustive trial examined 11,881,376 candidates.
 
-10. SELECTED k AND DOUBLE-TIME LIMIT
-Minimum measured k with average successful exhaustive recovery >180 s: k=5.
-Average: 450.116146 seconds, approximately 7 minutes and 30 seconds.
-Double-time limit: 900.232292 seconds, computed as twice the unrounded average.
-k=1..4 averages are below 180 seconds under the same experimental conditions.
-This minimum applies to THIS exhaustive implementation, hardware, scorer and
-synthetic message set. It is not a universal security threshold or the best
-attacker's time. Section 15 supplies contradictory evidence for a broader claim.
-The professor/Steve must clarify whether the assignment measures this exhaustive
-algorithm or the fastest available successful recovery method. No different k
-has been established for the column attack. Do not silently increase k or claim
-k=5 resists all attacks for 180 seconds.
+10. SELECTED k, INTERPRETATION AND DOUBLE-TIME LIMIT
+Selected k=5 follows the group's December 10 interpretation of the assignment:
+measure the minimum k for our exhaustive key-tuple search. Its average successful
+recovery was 450.116146 seconds, approximately 7 minutes 30 seconds; k=1..4 were
+below 180 seconds with comparable messages and conditions. Twice the unrounded
+average is 900.232292 seconds for the group's interpreted exercise time limit.
+Production is now integrated and saves whole conversations with five fresh keys.
 
-11. TEST RESULTS
-Original Project 2 baseline: 93 passed in 11.472 s.
-Initial Project 3 regression: 112 passed in 12.096 s.
-Post-benchmark regression: 112 passed in 14.090 s (December 5).
-Pre-publication regression: 112 passed in 8.971 s (December 7).
-Final regression: 112 passed in 11.464 s (December 7), no failures/errors/skips.
-Full final regression output is in regression_results.txt.
-19 added methods cover 1/2/3-RCC, all legacy shifts, larger-k round trips,
-Unicode/nonletters, empty/invalid inputs, random key generation, synthetic
-recovery, timeout/no overwrite, fake-Git messaging, and local CLI path protection.
-Existing username/filename validation, formatting, conversation and Git tests
-remain intact. Real Git tests are confined to disposable local repositories.
-Steve's 26 test methods passed separately in 8.415 s from an unmodified temporary
-snapshot of c4f27b0. These are not merged into this branch's 112-test suite.
-Combined separate executions: 138 passing methods, not an integrated 138-test run.
+The historical column attack recovered the same k=5 examples in 0.240189 seconds
+on average. This is a significant cipher weakness. k=5 does not give a universal
+three-minute security guarantee, and increasing k need not provide meaningful
+resistance to column recovery. The phrase 'best k' is methodology-dependent.
+We have Steve's coordination decision, not evidence of professor approval of
+this interpretation. We do not claim any larger k is proven secure, or that
+all messages at every possible k are always recovered in seconds.
 
-12. RUN COMMANDS
-Python 3.10+ and Git, from the interpreter repository root:
-    python -B run_local_tests.py
-The runner isolates global Git config/hooks/templates and restricts Git to
-file transport and temporary repositories. Do not bypass these safeguards.
+11. INTEGRATED TEST AND VERIFICATION RESULTS
+Steve reported 175 passing tests. We independently discovered the same 175.
+At 0367fec, the initial restricted run on December 10: 171 passed, 2 errors, 2 skipped,
+24.030 seconds. Both errors were test setup: the isolated runner's empty Git
+template omitted the hooks directory required by the new denial fixtures.
+The runner now provides an empty local hooks directory and permits only local
+fixture hooks while keeping global/system configuration and templates isolated.
+No production class or existing test assertion was changed to make tests pass.
 
-Local-only demonstration (PowerShell), using synthetic data outside Git checkouts:
+Corrected verification: 173 passed, zero failures/errors, two deliberate skips
+(out of 175 discovered), 26.110 seconds. Steve then added five result-writer tests at 824bd7b (180 total).
+Final latest-source regression: 180 discovered, 178 executed/passed, zero failures
+or errors, two skipped, 49.832 seconds. Full output: finalization_regression.txt;
+see SUBMISSION-CHECKLIST-Tatsiguia-Forero.txt.
+The two original real-conflict tests execute reset --hard and are skipped under
+the user's explicit restriction. Therefore this run does NOT independently
+verify a claim of every test passing. All other integrated tests execute.
+
+verify_final_submission.py separately exercised three disposable local clones
+and a local bare remote: validation, filename ordering, new k=5 save, pull/read,
+append/re-encryption with changed keys, legacy k=1 read/upgrade, and unchanged
+ciphertext on a raised recovery exception. Four temporary local commits were
+created/pushed; no network or reset ran. All temporary repositories were removed.
+Evidence: submission_verification.json. This is not between-computer delivery.
+
+Historical logs/results remain available: Project 2 baseline 93; Juan's branch
+112 passed; original Steve tool 26 passed separately. Do not add these counts
+to the final total; the integrated suite already includes their overlapping tests.
+
+12. EXECUTION AND VERIFICATION COMMANDS
+Requires Python 3.10+ and Git. Run from this interpreter repository root.
+Use a checkout of project3-finalization (or the branch receiving its approved
+integration), not the older default main, to run the integrated Project 3 code.
+
+Restricted full discovery and regression:
+    python -B run_local_tests.py --no-conflict-recovery
+This runs 178 of 180 tests, skips the two reset-based conflict tests, and blocks
+Git reset. Git is confined to disposable local repositories and file transport;
+global config/hooks are not used. Empty templates include only a local hooks
+folder for the permission-denial fixtures. Without this flag the original suite
+includes destructive resets inside disposable fixtures; that mode was NOT run.
+
+Synthetic end-to-end verification (new output preserves the saved evidence):
+    python -B verify_final_submission.py --output submission_verification_repeat.json
+No UEMR/network access, exhaustive benchmark repetition or destructive Git
+recovery is allowed by this script. It uses a temporary local bare repository.
+
+Production (real messaging; run only for an authorized conversation):
+    python -B MessengerApp.py [path-to-USAO-Enigma-Messenger-Repo]
+With no path, the default is the sibling UEMR clone, or UEMR_PATH if set.
+It pulls, validates usernames, reads using KRCCBreaker, appends a formatted line,
+saves the entire conversation at k=5, commits and pushes. Existing k=1 files
+are upgraded on save. The Git layer still contains destructive conflict recovery;
+this task did not exercise it or send a real message. Review displayed history
+carefully: heuristic recovery of short messages can be wrong.
+
+Experimental local-only CLI, outside any Git checkout (PowerShell):
     python -B Project3Messenger.py "$env:TEMP/enigma-p3-demo" --k 2
-This composes the existing MessengerApp with a no-op Git adapter. It saves only
-scratch files, refuses folders in Git checkouts, and does not publish messages.
-Use the same k for subsequent reads. The inherited 'nothing was pushed' output
-is expected. The CLI has no timeout option; k=5 reads can exceed its 30-second
-limit. This experimental entry point does not replace Steve's production work.
+This explicitly injects the exhaustive breaker, unlike production. It does not
+publish; its default recovery timeout is 30 seconds, inadequate for k=5 reading.
 
-Production Project 2 command (reference only, NOT run in this task):
-    python -B MessengerApp.py [path-to-UEMR-clone]
-It sends real messages and can reset local work during conflict recovery.
-Coordinate with Steve before using it; this branch does not enable k=5 there.
-
-Reproduction command (new output; do not repeat just to inspect saved evidence):
+Historical benchmark reproduction (do not repeat to read the saved results):
     python -B benchmark_krcc.py --max-k 5 --trials 3 --budget 1800 --seed 4163 --output benchmark_repeat.json
-A complete run took about 23 minutes here. The default budget of 20 s is only
-exploratory; timeouts are not successful recoveries. Use a NEW output file.
+For an exact implementation comparison, use historical source at 0c8c9d5.
+The default 20-second budget is exploratory; timeouts are never successful trials.
 
-Limited comparison (requires the locally fetched c4f27b0 object):
+Historical column comparison, fixed c4f27b0 snapshot:
     python -B compare_recovery_methods.py --output column_comparison_repeat.json
-It reads fixed Git blobs into a temporary folder, runs Steve's 26 synthetic tests,
-and recovers our three saved k=5 ciphertexts. No fetch, checkout, UEMR access or
-exhaustive search. Existing output is protected from accidental overwrite.
+This reproduces the old 26-test snapshot comparison, not the integrated breaker.
+It reads local Git objects only; those historical objects must already exist.
 
-13. STEVE'S COLUMN ATTACK: VERIFIED CODE
-Source: project3-steve at c4f27b05ccae9c57f8fb9f69319a9f01e99cef48,
-KRCCBreaker.py and test_KRCCBreaker.py. Not copied/merged into this branch.
-KRCCBreaker(words_path=DEFAULT_WORDS_PATH, max_k=12) tries candidate k values
-1..max(1, min(max_k, number_of_ASCII_letters // 4)). For a proposed k it splits
-letter positions into k columns. Each column uses one rotating key, so it tries
-26 shifts per column and initially selects by chi-squared letter frequencies.
-polish() changes one column key at a time, accepting strictly improving whole
-conversation scores: (format_ratio + word_ratio, negative chi-squared).
-It continues until no single-column change improves the score, then compares
-candidate k values. Smaller k wins equal scores. Both '[Name]:' and 'Name:'
-formats are recognized. Filenames can supply expected speaker names.
+13. INTEGRATED COLUMN ATTACK AND RECOVERY INTERFACE
+KRCCBreaker defaults to max_k=12. ConversationManager supplies preferred_k=(5,1).
+For each candidate k, the attack separates ASCII letters into rotating columns,
+guesses each column's shift from 26 choices using English frequencies, and
+polishes one key component at a time using whole-text scores. Candidate starts
+now also include known speaker-name constraints (crib_guesses/name_constraints).
+Scoring includes known speaker names in its word ratio. Preferred k values may
+return early when format_ratio==1.0 and word_ratio>=0.5. Those tests are heuristics.
 
-crack() returns a BreakResult with k, key, plaintext, seconds, word_ratio and
-format_ratio. looks_solved is true at word_ratio >= 0.5 OR format_ratio >= 0.75;
-it is a heuristic confidence flag, not exact-match validation. crack_file() reads
-UTF-8 and normalizes CRLF. The CLI prints results; solved_filename() only builds
-a name, and does not write or publish a SOLVED file.
+Without a confident preferred result, it searches k=1 through
+max(1,min(max_k, ASCII_letter_count//4)). The preferred path can bypass that
+four-letters-per-column bound, up to min(max_k, ASCII_letter_count), to use names
+on short messages. This does not make short recovery unambiguous.
+
+crack() returns BreakResult(k,key,plaintext,seconds,word_ratio,format_ratio).
+recover() is the implemented ConversationManager adapter: returns (key,text),
+with an integer key for k=1 and a tuple otherwise. The former return-type mismatch
+is resolved. looks_solved means word_ratio>=0.5 OR format_ratio>=0.75; neither
+recover() nor ConversationManager requires that flag before returning text.
+Production has no recovery deadline parameter and can return an incorrect best
+guess instead of raising. No universal success/time guarantee is implied.
+
+crack_file() reads UTF-8 and normalizes CRLF. Steve added --write at 824bd7b:
+    python -B KRCCBreaker.py --write path/to/authorized-synthetic/Amy-Bob.txt
+It prints results and writes a sibling <stem>-SOLVED-Tatsiguia-Forero.txt if
+looks_solved and seconds<=900.232292; otherwise it writes an UNSOLVED sibling.
+The file contains the best plaintext attempt only; metadata is printed, not saved
+inside it. is_result_file() makes the CLI skip existing result-file inputs.
+The original ciphertext is not changed, but an existing same-name OUTPUT can be
+overwritten. Use disposable copies and preserve existing results before running.
+No Git push occurs in this tool. Tests verify synthetic output and original retention.
+
+TIME_LIMIT_SECONDS is a POST-RECOVERY classification check, not an enforced
+interrupting deadline. The CLI's 'looks SOLVED' text is a confidence heuristic;
+the filename also applies elapsed time. False-positive SOLVED files are possible,
+as the short-message counterexamples demonstrate. Inspect/validate each result
+before any authorized submission, and retain actual timing evidence separately.
+The tool's existence does not prove the required exercise files were submitted.
 
 14. EXHAUSTIVE SEARCH VERSUS COLUMN RECOVERY
 Exhaustive search evaluates 26**k full key combinations with known k. Column
@@ -187,7 +251,7 @@ Steve reports currently tested class messages were k=1 and solved in under four
 seconds. This report was supplied by the user; those messages were not inspected
 or rerun in this task. Do not describe that claim as independently measured here.
 
-Verified comparison: Steve's unmodified default breaker, unknown k, same three
+Historical verified comparison at c4f27b0 (before integration), unknown k, same three
 saved k=5 ciphertexts, dictionary and computer, known Alice/Bob speaker names.
 Trials ran serially after his tests, measured around crack with perf_counter.
 They ran on a different date from the exhaustive benchmark; OS load/power were
@@ -204,7 +268,7 @@ It does not erase the exhaustive measurements or establish a secure larger k.
 
 16. LEIGHA'S "you have been HACKED" MESSAGE: EVIDENCE LIMIT
 The phrase/topic was supplied in the user's summary of Steve's email. In the
-inspected Steve snapshot, Leigha appears only in filename parsing/naming examples
+inspected historical and integrated source, Leigha appears only in filename parsing/naming examples
 such as Cc-Leigha.txt and Cc-Leigha-SOLVED-Tatsiguia-Forero.txt. No supporting
 ciphertext, recovered plaintext, key, timing or authenticated outcome was found
 in its code, tests or README. The tests explicitly use synthetic conversations.
@@ -213,76 +277,100 @@ recovery, sender verification or a compromise of the messenger. Steve should
 supply approved evidence before a fuller assignment account is finalized.
 No additional classmates' messages were accessed or attacked.
 
-17. UML DELIVERABLES AND ARCHITECTURE
-UML/Enigma_Messenger_UML_Diagrams_Project3.pdf contains four readable diagrams:
-use-case model, existing class model, k-RCC/column class model, and local message
-sequence including recovery timeout. UML/build_project3_uml.py is the editable
-source. It uses ReportLab only to render documentation; the app has no new runtime
-dependency. A scoped .gitattributes rule prevents Git line-ending conversion of
-the generated PDF. From the repository root, with ReportLab installed:
+17. FINAL INTEGRATED UML
+UML/Enigma_Messenger_UML_Diagrams_Project3.pdf retains four diagrams: use cases,
+production classes, recovery/benchmark components, and the production message
+sequence. It now shows k=5 saving, preferred (5,1) column recovery, the recover()
+adapter, legacy upgrade, Git behavior and actual error/timeout limitations.
+Production components are distinguished from exhaustive benchmarking and the
+experimental local-only entry point. Original Group Project 1 and v1 PDFs remain
+unchanged. There is no MasterListManager in the integrated architecture.
+
+Editable source: UML/build_project3_uml.py. With ReportLab installed:
     python -B UML/build_project3_uml.py
-Both historical PDFs are preserved unchanged. Project 1's master-list design is
-historical; Project 2 removed MasterListManager and added CipherBreaker. New UML
-uses the existing blue rounded-box style, with clearly labeled branch boundaries.
-It does not imply that Steve's tool is wired into the production application.
+ReportLab is documentation-only; application dependencies remain standard library.
+The scoped .gitattributes PDF binary rule preserves rendered bytes.
 
-18. INTEGRATION HANDOFF AND OVERLAP
-Steve owns production integration, k=5 configuration and practical reading rules.
-Juan provides modular components and local composition without editing MessengerApp.
-KRotatingCaesarCipher.encrypt/decrypt(text, keys) accepts a tuple/list of length k.
-random_shift(previous_tuple) is a compatibility alias returning new random keys.
-KCipherBreaker.crack(text, speakers) returns (keys_tuple, plaintext).
-ConversationManager can receive these dependencies; last_shift becomes a tuple
-at runtime, although its old annotations still say int. The production defaults
-remain the original one-key classes.
-create_messenger(repo_path, k, git, timeout=30.0, **kwargs) supplies this composition.
-30 s is insufficient for exhaustive k=5 (mean 450.116146 s); programmatic callers
-can choose timeout=1800.0, but deployment should consider the faster attack.
-Steve's BreakResult is NOT the two-item return expected by ConversationManager;
-he must adapt the interface and decide k/key state and timeout behavior.
-Files store neither k nor keys. Legacy/mixed-k interoperability needs an explicit
-policy. Username/filename rules remain case-insensitive with preserved spelling;
-message format is '[user]: text\n' and messages are collapsed to one line.
+18. COMPLETED INTEGRATION AND FAILURE BEHAVIOR
+MessengerApp still delegates to ConversationManager and GitRepositoryManager.
+ConversationManager now defaults to KRotatingCaesarCipher(5) and
+KRCCBreaker(preferred_k=(5,1)); these defaults enable production integration
+without rewriting MessengerApp. last_shift holds None, a legacy int, or a key
+tuple. recover() returns the expected pair. random_keys ignores incompatible
+previous keys so a legacy read can safely reach a k=5 save. A valid same-k tuple
+is excluded from newly generated keys. The save_conversation return annotation
+still says int, although default saves return a tuple; diagrams show actual values.
 
-Remote main has changes absent from this branch: case-insensitive conversation
-file lookup and speaker spelling; GitAccessError preserving denied pushes; and
-additional tests. Git conflict recovery still includes reset --hard, including
-a newer pull-conflict path that discards unsent work. Do not assume those changes
-remove destructive recovery risk. Preserve/review them during Steve's integration.
-No merge, main edit or Steve-branch edit was performed here. Tests on this branch
-are not a validation of the eventual merged application.
+Case-insensitive filename lookup and speaker spelling are integrated. Filename
+ordering uses case-insensitive names with preserved spelling. Usernames start
+with an ASCII letter and contain only ASCII letters/digits. Each message is
+collapsed to one line in '[user]: message' format. Files store neither k nor keys.
+The reader heuristically infers keys/k; k=1 compatibility is verified on fixtures,
+not guaranteed for every ambiguous ciphertext.
 
-19. LIMITATIONS AND REMAINING ASSIGNMENT TASKS
-Three trials per k are a small sample, not a population proof. Scoring favors
-short English conversations with recognizable speakers and dictionary words.
-Different text/hardware/scorers can change success and time; ambiguous messages
-or keys may not have a unique recovery. No cryptographic security claim is made.
+A raised recovery exception occurs before append/save; local verification found
+the ciphertext unchanged. However, a plausible WRONG recovery need not raise an
+error. Production has no deadline, and main catches GitError/interrupt/EOF but
+not all recovery/file errors. The 30-second TimeoutError belongs to KCipherBreaker
+and the experimental composition, not the default production reader.
+GitAccessError preserves denied-push commits. The Git layer still aborts/rebases
+and reset --hard on some conflicts. These paths can discard unsent work and were
+explicitly not executed. No claim of fully safe conflict recovery is made.
 
-Pending for Steve/group:
-- Integrate both tools and k=5 into production; settle API, mixed-k compatibility,
-  recovery timeouts and safe Git conflict handling; run integrated regression.
-- Clarify with the professor whether 'best k' refers to exhaustive search or the
-  fastest demonstrated attack, given successful 0.24 s k=5 column recovery.
-- Complete an authorized between-computer k-RCC test after integration.
-- Supply evidence for Leigha's reported message before claiming its recovery.
-- Complete the approved other-groups exercise and required result files. Use
-  <conversation>-SOLVED-Tatsiguia-Forero.txt or
-  <conversation>-UNSOLVED-Tatsiguia-Forero.txt. No such outputs were published
-  here; their submission remains unverified/pending.
-- Review/approve branch integration; this task does not merge or push main.
+19. LIMITATIONS AND REMAINING REQUIREMENTS
+Short-message ambiguity: few letters per column do not uniquely constrain keys.
+Using the existing synthetic '[Amy]: hi / [Bob]: yo' example and keys
+(3,8,13,21,2), production recovery returned '[Amy]: so / [Bob]: ua'. Names matched
+but the text did not. A separate authorized synthetic '[A]: hi / [B]: yo' case
+returned '[A]: he / [A]: to': even speaker order/name recovery is not guaranteed.
+Both results had format_ratio=1.0 and looks_solved=True. Longer names can help:
+'[Alice]: hi / [Steve]: yo' recovered correctly with those keys. These are
+counterexamples to absolute guarantees, not a claim that all short inputs fail.
 
-20. INDIVIDUAL CONTRIBUTIONS AND REVIEW
-Juan Forero: Project 2 dictionary, validation tests and contribution notes;
-Project 3 generalized cipher, exhaustive breaker, local composition, 19 tests,
-isolated regression runner, 15 verified measurements, reproducible comparison,
-this README, updated UML and publication of project3-development.
-Steve Nguimsop Tatsiguia: existing Project 2 implementation (see repository history),
-newer conversation/Git changes, and KRCCBreaker plus 26 synthetic tests verified
-at c4f27b0. Production k=5 integration remains his assigned next step, not a
-completed claim in this document. Reported class-message outcomes remain attributed.
+Periodic unchanged letters: for one-based ASCII-letter position p,
+    m = ((p-1)//k)+1; shift = m*key[(p-1)%k] mod 26.
+When m is a multiple of 26, every column has effective shift zero. For k=5 the
+blocks are 126-130, 256-260, 386-390, ... (130 apart). In general they are
+26*k*t-k+1 through 26*k*t, for t=1,2,... . These are ASCII-letter positions in
+the entire conversation INCLUDING speaker names, not raw file positions.
+Punctuation, whitespace, digits and non-ASCII characters do not advance the count.
+Some base keys also produce zero shifts sooner; these blocks are guaranteed
+for all keys. This is inherent to the assigned cipher and was not redesigned.
 
-Review the two Project 3 commits, benchmark/column JSON evidence and UML. Source
-hashes and the preserved local archive support review without repeated expensive
-experiments. No credentials, cache, virtual environment, backup archive or real
-conversation file belongs in these commits. This branch is ready for Steve's
-review, not automatically approved for merge or live message publication.
+Verified on test_KRCCBreaker.TestMessengerInterface.LONG: the three blocks
+preserved 'estil', 'ibrar', 'ayBob'. Their raw one-based positions were
+[174,176,177,178,179], [348,349,350,351,352], [520,521,525,526,527].
+Steve's exact 'we now' exposed-text example was not found in an appropriate
+provided fixture; it remains reported, not independently verified here.
+
+Submission status and itemized evidence: SUBMISSION-CHECKLIST-Tatsiguia-Forero.txt.
+The code works for the verified integrated scenarios, with the limitations above.
+Remaining mandatory evidence: authorized SOLVED/UNSOLVED exercise/submission
+artifacts and professor collaborator/invitation confirmation. Original assignment
+handout and submission receipt were not present in the supplied project evidence.
+Use <conversation>-SOLVED-Tatsiguia-Forero.txt or
+<conversation>-UNSOLVED-Tatsiguia-Forero.txt under the provided naming convention;
+confirm exact destination/content requirements from the professor's handout.
+Interpret the exercise deadline as 900.232292 seconds under the group's exhaustive
+measurement decision, not as proof that every attack needs that long.
+No class-message exercise or result publication was done here. Leigha evidence
+is still missing. A real between-computer Project 3 test remains unverified.
+Review/approve integration of this finalization branch into project3; do not
+claim main contains these final changes or that the full assignment is complete.
+
+20. CONTRIBUTIONS AND FINAL REVIEW
+Juan Forero: Project 2 dictionary/validation contributions; generalized k-RCC,
+exhaustive recovery, synthetic benchmarks, original 19 added tests and local
+composition; final README/UML, evidence-preserving verification, submission audit,
+and isolated-runner correction for new denial fixtures/no-reset verification.
+Steve Nguimsop Tatsiguia: original messenger; conversation/Git updates; column
+attack, name-based guesses, preferred-k reading, recover adapter, k=5 production
+integration, legacy-key generation fix, SOLVED/UNSOLVED writer and expanded tests.
+These completed contributions are supported by source/history and local checks.
+Reported class-message outcomes remain attributed rather than independently tested.
+
+No production application source or existing test assertion was changed in this
+finalization. All saved timing evidence and historical UML/backup files are
+preserved. Verify the final regression log and submission audit, then integrate
+only through an approved non-destructive action. Publication of this branch does
+not itself complete the professor invitation or SOLVED/UNSOLVED submission.

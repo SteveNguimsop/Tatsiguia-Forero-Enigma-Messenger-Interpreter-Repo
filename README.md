@@ -1,14 +1,22 @@
 # Tatsiguia-Forero-Enigma-Messenger-Interpreter-Repo
 
-Enigma_Messenger is an encrypted messenger for USAO students (CSCI-4163, Group Project 2, version 1).
+Enigma_Messenger is an educational encrypted messenger for USAO students (CSCI-4163, Group Project 3).
 Conversations are stored in the public
 [USAO-Enigma-Messenger-Repo](https://github.com/qtranokc/USAO-Enigma-Messenger-Repo) (UEMR),
-encrypted with a Rotating Caesar Cipher that uses a new random shift every time the file is saved.
+The integrated Project 3 application saves conversations using k-RCC with five new
+random keys and reads them with the column-based `KRCCBreaker`, including legacy k=1 files.
+Use the `project3-finalization` branch (or its approved integration into `project3`);
+the default `main` branch does not yet contain these changes.
+
+See [README-Tatsiguia-Forero.txt](README-Tatsiguia-Forero.txt) for the verified timings,
+limitations and run instructions, and [the submission checklist](SUBMISSION-CHECKLIST-Tatsiguia-Forero.txt)
+for remaining requirements. This cipher is not secure: short messages can be
+misread, and periodic letter blocks have zero shift.
 
 ## Group Members
 
-- **Steve Nguimsop Tatsiguia:** Contributed the initial Enigma Messenger v1 implementation, existing unit tests, UML diagrams, and setup documentation.
-- **Juan Forero:** Set up both repositories, ran selected local unit tests, added 100 English words and four UserValidator edge-case tests, and documented the group's contributions. Real communication testing is still pending.
+- **Steve Nguimsop Tatsiguia:** Initial messenger, column-based recovery, k=5 production integration, legacy-key fix, conversation/Git updates and integrated tests.
+- **Juan Forero:** Dictionary/validation contributions, generalized k-RCC, exhaustive benchmarks, tests, final README/UML and submission verification. A coordinated Project 3 between-computer test remains unverified.
 
 ## Setup
 
@@ -29,6 +37,7 @@ Software Engineering/
 
 ```
 cd Tatsiguia-Forero-Enigma-Messenger-Interpreter-Repo
+git switch project3-finalization
 python MessengerApp.py
 ```
 
@@ -41,17 +50,20 @@ What happens when you run it:
 2. Asks for your username and who you want to message. Usernames must be letters and digits and start with a letter.
 3. Builds `[User1]-[User2].txt`, with the names in alphabetical order.
 4. If the file exists, it is decrypted and printed. Otherwise an empty file is created.
-5. Asks for your message, appends `[you]: message` to the conversation and re-encrypts the whole file with a new random shift.
+5. Asks for your message, appends `[you]: message` and re-encrypts the whole file with five fresh keys. Legacy files are upgraded on save.
 6. Commits and pushes the file to GitHub. The commit message never contains your text.
 
-## How decryption works without storing the shift
+## How decryption works without storing keys
 
-Shift *n* moves the k-th letter `k·n` places, so only the 26 values `0..25` are distinct.
-`CipherBreaker` decrypts with every one of them and keeps the candidate that
+`KRCCBreaker` tries preferred k values 5 and 1, using column frequencies, speaker-name
+constraints and whole-text scoring; it falls back to a bounded search over k.
+Its `recover()` adapter returns the key and plaintext to `ConversationManager`.
+Recovery is heuristic, has no production deadline, and is not guaranteed for every
+short message or speaker name. Git conflict recovery can discard unsent local work.
 
-1. has the most lines in the form `[User1]: ...` / `[User2]: ...` for the two users in the filename,
-2. then has the most words found in `english_words.txt`,
-3. then has letter frequencies closest to English.
+`KCipherBreaker` remains the separate exhaustive benchmark implementation. Its
+measured k=5 average was 450.116146 seconds; the historical column comparison was
+0.240189 seconds. The group selected k=5 under the exhaustive-search interpretation.
 
 ## Files
 
@@ -63,9 +75,12 @@ Shift *n* moves the k-th letter `k·n` places, so only the 26 values `0..25` are
 | `GitRepositoryManager.py` | `GitRepositoryManager`, which runs `pull` and `commit_and_push` with git |
 | `RotatingCaesarCipher.py` | `RotatingCaesarCipher`, the RCC from Individual Project 2 |
 | `CipherBreaker.py` | `CipherBreaker`, which recovers the random shift by brute force |
+| `KRotatingCaesarCipher.py` | Generalized k-RCC and random key tuples; production k=5 |
+| `KRCCBreaker.py` | Production column recovery, legacy compatibility and `BreakResult` |
+| `KCipherBreaker.py`, `benchmark_krcc.py` | Exhaustive benchmark, separate from production reading |
 | `english_words.txt` | Helper word list used by `CipherBreaker` |
 | `test_*.py` | Unit test suite, one file per class |
-| `UML/` | UML diagrams: the original from Group Project 1, plus the v1 update |
+| `UML/` | Original diagrams plus integrated Project 3 PDF and editable source |
 
 The v1 UML drops `MasterListManager` because Group Project 2 says UEMR holds *only* message files.
 A conversation exists exactly when its file exists. `CipherBreaker` was added.
@@ -73,7 +88,14 @@ A conversation exists exactly when its file exists. `CipherBreaker` was added.
 ## Tests
 
 ```
-python -m unittest -v
+python -B run_local_tests.py --no-conflict-recovery
 ```
 
-The git tests use a temporary local repository as a stand-in for GitHub. They never touch the real UEMR or the network.
+The runner discovers 180 tests and deliberately skips two reset-based conflict tests
+under this restriction. Git uses disposable local repositories and file transport;
+only reviewed local denial-fixture hooks are enabled. No UEMR/network test is run.
+Steve's `KRCCBreaker.py --write` can generate local SOLVED/UNSOLVED files for explicitly
+authorized inputs. Its confidence/time classification is not proof of correct recovery
+or an enforced deadline; validate outputs before submission. No result files were
+published in this finalization. See `finalization_regression.txt` for the final result. For synthetic end-to-end
+verification, run `python -B verify_final_submission.py --output verification_repeat.json`.

@@ -1,0 +1,115 @@
+{
+  "verified_utc": "2026-12-10T21:36:11.895080+00:00",
+  "integrated_base": "824bd7b283a09c4a932df7ec6c4081cc1f5ba209",
+  "benchmark_sha256": "638c1037bda2adcd152d21188c37571d404ac8caad6a73ed5f174b9dc171eafd",
+  "comparison_sha256": "68ae1e715c54c1a0a8793baea21acc85a910e973d424a05080d09c06a7bf5154",
+  "benchmark_trials_verified": 15,
+  "exhaustive_average_k5": 450.11614606666745,
+  "double_time_seconds": 900.2322921333349,
+  "historical_column_average": 0.24018859999099126,
+  "end_to_end": {
+    "passed": true,
+    "temporary_local_commits": 4,
+    "checks": [
+      "invalid username and self-recipient rejected",
+      "alphabetical filename",
+      "new k=5 conversation pushed to local bare repo",
+      "second clone reads and appends",
+      "fresh reader recovers exact plaintext",
+      "new key tuple differs",
+      "legacy k=1 read and k=5 upgrade",
+      "recovery exception leaves ciphertext intact"
+    ],
+    "git_resets_executed": 0,
+    "network_operations": 0,
+    "temporary_repositories_removed": true
+  },
+  "periodic_weakness": {
+    "fixture": "test_KRCCBreaker.TestMessengerInterface.LONG",
+    "windows": [
+      {
+        "ascii_letter_positions": [
+          126,
+          130
+        ],
+        "raw_character_positions": [
+          174,
+          176,
+          177,
+          178,
+          179
+        ],
+        "unchanged_letters": "estil"
+      },
+      {
+        "ascii_letter_positions": [
+          256,
+          260
+        ],
+        "raw_character_positions": [
+          348,
+          349,
+          350,
+          351,
+          352
+        ],
+        "unchanged_letters": "ibrar"
+      },
+      {
+        "ascii_letter_positions": [
+          386,
+          390
+        ],
+        "raw_character_positions": [
+          520,
+          521,
+          525,
+          526,
+          527
+        ],
+        "unchanged_letters": "ayBob"
+      }
+    ],
+    "reported_we_now_example_verified": false
+  },
+  "short_message_cases": [
+    {
+      "original": "[Amy]: hi\n[Bob]: yo\n",
+      "recovered": "[Amy]: so\n[Bob]: ua\n",
+      "correct": false,
+      "format_ratio": 1.0,
+      "looks_solved": true,
+      "names_correct": true
+    },
+    {
+      "original": "[A]: hi\n[B]: yo\n",
+      "recovered": "[A]: he\n[A]: to\n",
+      "correct": false,
+      "format_ratio": 1.0,
+      "looks_solved": true,
+      "names_correct": false
+    },
+    {
+      "original": "[Alice]: hi\n[Steve]: yo\n",
+      "recovered": "[Alice]: hi\n[Steve]: yo\n",
+      "correct": true,
+      "format_ratio": 1.0,
+      "looks_solved": true,
+      "names_correct": true
+    },
+    {
+      "original": "[Al]: hi\n[Bo]: yo\n",
+      "recovered": "[Al]: he\n[Bo]: yo\n",
+      "correct": false,
+      "format_ratio": 1.0,
+      "looks_solved": true,
+      "names_correct": true
+    }
+  ],
+  "caveats": [
+    "No guarantee of correct plaintext or speaker order for every short ciphertext.",
+    "Production recover() has no timeout or mandatory confidence-rejection check.",
+    "Git conflict reset paths were not executed.",
+    "No between-computer or UEMR message test."
+  ]
+}

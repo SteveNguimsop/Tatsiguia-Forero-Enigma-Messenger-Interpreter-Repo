@@ -2,7 +2,7 @@
 
 Blue rounded boxes retain the historical diagrams' visual conventions.
 Coordinates, class members, use cases and sequence messages are editable below.
-Scope: project3-development at 0c8c9d5; Steve's tool at c4f27b0, not integrated.
+Scope: integrated project3 at 824bd7b; finalized documentation on December 10, 2026.
 """
 
 from pathlib import Path
@@ -84,7 +84,7 @@ def page(c, number, title, subtitle):
     text(c, 44, 77, title, 24, True)
     text(c, 44, 101, subtitle, 11, color=GRAY)
     line(c, [(44,796),(1146,796)], arrow=False, color=BLUE)
-    text(c, 44, 817, 'Project 3 | December 7, 2026 | Blue/gray: implemented code. Orange: pending. Dashed: dependency, return or annotation.', 10, color=GRAY)
+    text(c, 44, 817, 'Project 3 | December 10, 2026 | Integrated source: 824bd7b. Orange: limitation. Dashed: dependency, return or annotation.', 10, color=GRAY)
     text(c, 1146, 817, str(number), 10)
 
 
@@ -97,7 +97,7 @@ def ellipse(c, x, y, w, rows):
 
 
 def use_cases(c):
-    page(c, 1, 'Use-case model', 'Existing production behavior; k-RCC is available through opt-in local composition, not the production entry point.')
+    page(c, 1, 'Use-case model | integrated application', 'Production saves at k=5 and reads through column recovery, including legacy k=1; no master list is used.')
     c.setStrokeColor(BLUE)
     c.roundRect(140, HEIGHT-715, 905, 580, 12, fill=0)
     text(c, 160, 156, 'Enigma Messenger', 13, True)
@@ -109,11 +109,11 @@ def use_cases(c):
     ellipse(c,920,220,210,['Pull repository'])
     ellipse(c,300,400,220,['View prior messages'])
     ellipse(c,620,360,220,['Check file exists'])
-    ellipse(c,920,360,210,['Recover / decrypt'])
+    ellipse(c,920,360,210,['Column recovery','preferred k: 5, 1'])
     ellipse(c,620,465,220,['Create empty file'])
     ellipse(c,300,580,220,['Send message'])
     ellipse(c,620,580,220,['Append formatted line'])
-    ellipse(c,920,580,210,['Random keys +','encrypt / save'])
+    ellipse(c,920,580,210,['Five fresh keys +','encrypt / save'])
     ellipse(c,920,675,210,['Commit / push file'])
     for start,end,x,y in [((410,220),(510,220),460,210),
                            ((410,195),(815,195),700,185),
@@ -132,29 +132,36 @@ def use_cases(c):
     text(c,1105,422,'UEMR',12,True,centered=True)
     line(c,[(1080,390),(1025,220)],arrow=False,color=BLUE)
     line(c,[(1080,435),(1025,675)],arrow=False,color=BLUE)
-    text(c,160,746,'Local-only CLI: LocalOnlyRepository makes pull/commit/push no-ops. No UEMR activity occurs.',11)
-    text(c,160,767,'Existing-file recovery timeout: stop before append/save; partial guesses are never returned by KCipherBreaker.',11)
+    text(c,160,746,'Production: legacy k=1 files are upgraded on save. Column recovery has no deadline or guaranteed exactness.',11)
+    text(c,160,767,'Separate experimental CLI: LocalOnlyRepository makes Git calls no-ops; exhaustive recovery can time out.',11)
     c.showPage()
 
 
 def existing_classes(c):
-    page(c,2,'Class model | existing messenger','Source: project3-development baseline 9fc550d. Dependencies can be injected; no new inheritance hierarchy.')
+    page(c,2,'Class model | integrated production','Source: project3 at 824bd7b. MessengerApp delegates to ConversationManager; injected dependencies remain supported.')
     box(c,430,130,330,'MessengerApp',
         ['+ current_user, recipient: str | None','+ git, conversations, validator'],
         ['+ run(); prompt_username(prompt)','+ select_recipient(); send_message()'])
     box(c,45,335,310,'UserValidator',[],
         ['+ is_valid(username): bool','+ conversation_filename(a,b): str','+ users_from_filename(f): (str,str)'])
     box(c,410,335,355,'ConversationManager',
-        ['+ repo_path: Path; cipher; breaker; validator','+ current_filename: str | None','+ current_text: str; last_shift: int | None'],
-        ['+ exists(filename); conversation_path(f)','+ open_conversation(a,b): str','+ append_message(user,text): str','+ save_conversation(filename,text): int','+ read_file(path); write_file(path,content)'],size=10.5)
+        ['+ repo_path: Path; cipher; breaker; validator','+ current_filename: str | None','+ current_text; last_shift: None | int | tuple'],
+        ['+ find_conversation(a,b); match_filename(...)','+ open_conversation(a,b): str; speaker_name(u)',
+         '+ append_message(user,text): str','+ save_conversation(f,text): tuple (default)',
+         '+ exists(f); conversation_path(f); read/write_file'],size=10)
     box(c,815,335,330,'GitRepositoryManager',
         ['+ repo_path: Path; remote: str','+ DEFAULT_BRANCH = "main"'],
-        ['+ run_git(*args, check=True)','+ current_branch(); remote_branch()','+ pull(): bool','+ commit_and_push(files,message): bool'],size=10.5)
-    box(c,220,635,370,'CipherBreaker',
-        ['+ cipher: RotatingCaesarCipher','+ words: frozenset[str]'],
-        ['+ crack(ciphertext,speakers): (int,str)','+ score(text,speakers); load_words(path)','+ format_score(); word_score(); chi_squared()'],size=10)
-    box(c,745,635,350,'RotatingCaesarCipher',[],
-        ['+ random_shift(previous): int','+ encrypt(text,shift): str','+ decrypt(text,shift): str'])
+        ['+ run_git(*args, check=True); is_access_denied(s)',
+         '+ current_branch(); remote_branch()','+ pull(): bool','+ commit_and_push(files,message): bool'],size=10)
+    box(c,220,635,370,'KRCCBreaker',
+        ['+ words; max_k=12; preferred_k=(5,1)'],
+        ['+ recover(ciphertext,speakers): (key,text)',
+         '+ crack(ciphertext,speakers): BreakResult',
+         'key: int for k=1, tuple otherwise'],size=10.5)
+    box(c,745,635,350,'KRotatingCaesarCipher',
+        ['+ k=5 (production); - _rng'],
+        ['+ random_shift(previous): tuple',
+         '+ encrypt(text,keys); decrypt(text,keys)'])
     line(c,[(430,195),(200,195),(200,335)])
     label(c,290,195,'uses')
     line(c,[(595,250),(595,335)])
@@ -167,20 +174,19 @@ def existing_classes(c):
     label(c,445,608,'uses')
     line(c,[(690,519),(690,605),(920,605),(920,635)])
     label(c,820,605,'uses')
-    line(c,[(590,705),(745,705)])
-    label(c,665,705,'uses')
-    text(c,815,550,'GitError extends RuntimeError (not shown).',10,color=GRAY)
+    text(c,815,550,'GitAccessError extends GitError/RuntimeError.',10,color=GRAY)
     text(c,815,567,'Existing conflict recovery can reset local work.',10,color=GRAY)
-    text(c,45,590,'Annotations: last_shift becomes a key tuple with k-RCC.',10,color=GRAY)
+    text(c,45,590,'save_conversation still has a legacy int annotation; actual default return is a tuple.',10,color=GRAY)
     c.showPage()
 
 
 def new_classes(c):
-    page(c,3,'Class model | k-RCC and recovery','Blue: Juan implementation on this branch. Gray: Steve source at c4f27b0, inspected separately and not merged.')
-    box(c,40,135,535,'<<module>> Project3Messenger',[],
-        ['create_messenger(repo_path, k, git, timeout=30.0, **kwargs)',
-         'Creates MessengerApp + ConversationManager with k-RCC pair.',
-         'main(): local CLI, refuses any folder within a Git checkout.'],size=11)
+    page(c,3,'Recovery components | production and experiments','Right: integrated column reader. Left/center: cipher and separate exhaustive benchmark; no production exhaustive deadline.')
+    box(c,40,135,535,'<<modules>> benchmark_krcc / Project3Messenger',[],
+        ['benchmark_krcc.run(max_k,trials,budget,seed,output)',
+         'create_messenger(repo_path,k,git,timeout=30.0,**kwargs)',
+         'Both explicitly construct the exhaustive k-RCC pair.',
+         'Project3Messenger.main(): local-only CLI, outside Git checkouts.'],size=10.5)
     box(c,690,135,455,'LocalOnlyRepository',[],
         ['+ pull(): False','+ commit_and_push(files,message): False'],
         subtitle='Injected into MessengerApp by the local CLI')
@@ -197,48 +203,48 @@ def new_classes(c):
         ['+ crack(ciphertext,speakers): (tuple,str)',
          'Enumerates all 26**k keys with known k.',
          'Deadline -> raises TimeoutError.'],size=10.5)
-    line(c,[(205,245),(205,350)],dashed=True)
+    line(c,[(205,261),(205,350)],dashed=True)
     label(c,205,312,'creates')
-    line(c,[(550,245),(550,350)],dashed=True)
+    line(c,[(550,261),(550,350)],dashed=True)
     label(c,550,312,'creates')
     line(c,[(420,485),(370,485)])
     label(c,395,474,'uses')
-    box(c,420,670,350,'CipherBreaker (previous page)',[],
+    box(c,420,670,350,'CipherBreaker (legacy scorer)',[],
         ['score(text,speakers); load_words(path)'],size=11)
     line(c,[(595,518),(595,670)])
     label(c,595,638,'uses scorer')
     box(c,820,350,330,'KRCCBreaker',
-        ['+ words: frozenset[str]; max_k=12'],
+        ['+ words; max_k=12; preferred_k'],
         ['+ crack(ciphertext,speakers): BreakResult',
-         '+ column_guess(letters,k); polish(...)',
+         '+ recover(ciphertext,speakers): (key,text)',
+         '+ column_guess(...); polish(...); candidate_keys(...)',
+         '+ crib_guesses(...); name_constraints(...)',
          '+ apply_key(text,key,direction)',
-         '+ encrypt(text,key); decrypt(text,key)',
          '+ score(); format_ratio(); word_ratio()',
-         '+ chi_squared(); crack_file(path)',
-         '+ speakers_from_filename(filename)',
-         '+ solved_filename(filename,group,solved)'],
-        subtitle='Steve branch only; no deadline parameter',fill=HexColor('#f1f3f6'),size=10)
+         '+ crack_file(path); speakers_from_filename(f)',
+         '+ solved_filename(...); is_result_file(f)',
+         '+ write_result(path,result,group): Path'],
+        subtitle='Production; no deadline/confidence rejection',fill=HexColor('#f1f3f6'),size=9.5)
     box(c,820,670,330,'<<dataclass>> BreakResult',
         ['+ k; key; plaintext; seconds', '+ word_ratio; format_ratio'],
         ['+ looks_solved: bool (property)'],fill=HexColor('#f1f3f6'),size=10.5)
-    line(c,[(985,566),(985,670)],dashed=True)
+    line(c,[(985,582),(985,670)],dashed=True)
     label(c,985,645,'returns')
-    text(c,50,566,'PENDING / Steve:',11,True,ORANGE)
-    text(c,50,584,'Production k=5, BreakResult adapter,',11,color=ORANGE)
-    text(c,50,602,'mixed-k policy and recovery limits.',11,color=ORANGE)
-    text(c,50,631,'K pair is injected into ConversationManager.',10.5)
-    text(c,50,649,'It expects (keys, text), not BreakResult.',10.5)
+    text(c,50,566,'random_keys(previous):',11,True)
+    text(c,50,584,'Ignores incompatible legacy previous keys.',10.5)
+    text(c,50,602,'Excludes a valid previous same-k tuple.',10.5)
+    text(c,50,631,'Exhaustive mean k=5: 450.116146 s.',10.5)
+    text(c,50,649,'Default 30 s is experimental, not production.',10.5)
     text(c,820,605,'Uses CipherBreaker loader and',10,color=GRAY)
     text(c,820,621,'English frequency constants.',10,color=GRAY)
-    line(c,[(985,315),(985,350)],dashed=True,color=ORANGE)
-    text(c,985,297,'Pending production wiring',11,True,ORANGE,centered=True)
+    text(c,985,297,'Heuristic result, not guaranteed plaintext',10.5,True,ORANGE,centered=True)
     c.showPage()
 
 
 def sequence(c):
-    page(c,4,'Sequence | opt-in local message','create_messenger supplies the K pair and LocalOnlyRepository. This is tested composition, not production k=5 integration.')
+    page(c,4,'Sequence | integrated production message','Default ConversationManager saves k=5 and recovers preferred k=5/1. Verification used only disposable local remotes.')
     xs=[100,285,485,705,905,1100]
-    names=['Student','MessengerApp','ConversationManager','KCipherBreaker','KRotatingCaesarCipher','LocalOnlyRepository']
+    names=['Student','MessengerApp','ConversationManager','KRCCBreaker','KRotatingCaesarCipher','GitRepositoryManager']
     for x,name in zip(xs,names):
         c.setFillColor(PALE)
         c.setStrokeColor(BLUE)
@@ -248,28 +254,28 @@ def sequence(c):
     def msg(a,b,y,title,returned=False):
         line(c,[(xs[a],y),(xs[b],y)],dashed=returned)
         label(c,(xs[a]+xs[b])/2,y-9,title)
-    msg(1,5,192,'pull() -> False (no Git)')
+    msg(1,5,192,'pull() (configured repository)')
     msg(0,1,235,'username + recipient')
     msg(1,2,270,'open_conversation(a,b)')
     c.setStrokeColor(GRAY)
     c.rect(425,HEIGHT-445,540,145,fill=0)
     text(c,432,316,'alt [existing file]',10,True)
-    msg(2,3,344,'crack(ciphertext, speakers)')
-    text(c,720,367,'loop all 26**k keys: decrypt + score',10)
-    msg(3,2,395,'(keys, plaintext)',True)
-    text(c,432,420,'TimeoutError: abort before append/save; file remains intact.',10,True,ORANGE)
+    msg(2,3,344,'recover(ciphertext, speakers)')
+    text(c,720,367,'crack: preferred 5/1, name cribs, column scoring',9.5)
+    msg(3,2,395,'(int or key tuple, plaintext)',True)
+    text(c,432,420,'Raised exception stops save; a wrong guess may NOT raise.',10,True,ORANGE)
     line(c,[(425,425),(965,425)],dashed=True,arrow=False)
     text(c,432,437,'else [missing file]: create empty; last_shift=None',10)
     msg(2,1,466,'plaintext history',True)
     msg(0,1,500,'one synthetic message')
     msg(1,2,533,'append_message(user,text)')
     msg(1,2,570,'save_conversation(filename,text)')
-    msg(2,4,603,'random_shift(last_shift) -> new keys')
+    msg(2,4,603,'random_shift(last_shift) -> five fresh keys (legacy key ignored)')
     msg(2,4,637,'encrypt(updated_text, keys) -> ciphertext')
     text(c,474,662,'Write local file; update last_shift.',10,color=GRAY)
     msg(1,5,699,'commit_and_push([filename], public summary)')
-    msg(5,1,732,'False: nothing is committed or pushed',True)
-    text(c,45,770,'k=5 exhaustive mean 450.116146 s exceeds default 30 s. Steve must choose production recovery behavior.',11,True,ORANGE)
+    msg(5,1,732,'True: published / False: no change / GitError',True)
+    text(c,45,770,'No production recovery timeout. Access denial preserves commits; conflict reset paths can discard work (not executed).',11,True,ORANGE)
     c.showPage()
 
 
