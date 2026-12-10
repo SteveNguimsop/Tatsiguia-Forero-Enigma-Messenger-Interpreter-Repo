@@ -59,6 +59,15 @@ class TestKCipher(unittest.TestCase):
             with self.subTest(keys=keys), self.assertRaises(ValueError):
                 cipher.encrypt('Hello', keys)
 
+    def test_previous_key_from_other_k_is_ignored(self):
+        # An old k=1 conversation hands over a single shift (int or 1-tuple).
+        cipher = KRotatingCaesarCipher(5, random.Random(4))
+        for previous in (7, (7,), (1, 2), 'junk'):
+            with self.subTest(previous=previous):
+                keys = cipher.random_shift(previous)
+                self.assertEqual(len(keys), 5)
+                self.assertTrue(all(1 <= key <= 25 for key in keys))
+
     def test_invalid_text(self):
         with self.assertRaises(TypeError):
             KRotatingCaesarCipher().decrypt(None, (3,))

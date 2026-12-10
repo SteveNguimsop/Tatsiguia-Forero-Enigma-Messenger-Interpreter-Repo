@@ -146,6 +146,87 @@ class TestCrack(unittest.TestCase):
         self.assertNotEqual(result.plaintext, BRACKETS)
 
 
+class TestMessengerInterface(unittest.TestCase):
+    """How ConversationManager uses the breaker: preferred k and (key, text)."""
+
+    LONG = "".join(
+        f"[Amy]: Message {i}: are we still meeting at the library after class today?\n"
+        f"[Bob]: Yes, I will be there around three, bring your notes and the textbook.\n"
+        for i in range(10))
+
+    def setUp(self):
+        self.breaker = KRCCBreaker(preferred_k=(5, 1))
+
+    def test_recover_returns_key_and_text(self):
+        key = (9, 2, 14, 25, 6)
+        self.assertEqual(self.breaker.recover(KRCCBreaker.encrypt(BRACKETS, key), ("Amy", "Bob")),
+                         (key, BRACKETS))
+
+    def test_recover_k1_returns_plain_int(self):
+        self.assertEqual(self.breaker.recover(KRCCBreaker.encrypt(BRACKETS, (11,)), ("Amy", "Bob")),
+                         (11, BRACKETS))
+
+    def test_preferred_k_is_faster_than_full_search(self):
+        ciphertext = KRCCBreaker.encrypt(self.LONG, (4, 17, 9, 22, 11))
+        fast = self.breaker.crack(ciphertext, ("Amy", "Bob"))
+        full = KRCCBreaker().crack(ciphertext, ("Amy", "Bob"))
+        self.assertEqual(fast.plaintext, self.LONG)
+        self.assertEqual(full.plaintext, self.LONG)
+        self.assertLess(fast.seconds, full.seconds)
+
+    def test_falls_back_to_full_search_for_other_k(self):
+        key = (3, 20, 8)
+        result = self.breaker.crack(KRCCBreaker.encrypt(BRACKETS, key), ("Amy", "Bob"))
+        self.assertEqual((result.k, result.key, result.plaintext), (3, key, BRACKETS))
+
+    def test_fast_path_needs_speaker_names(self):
+        key = (4, 17, 9, 22, 11)
+        result = self.breaker.crack(KRCCBreaker.encrypt(BRACKETS, key))
+        self.assertEqual(result.plaintext, BRACKETS)
+
+    def test_one_short_message_at_k5(self):
+        # Only 12 letters: frequencies are useless, the speaker's name gives the key.
+        for key in [(3, 8, 13, 21, 2), (25, 1, 7, 9, 4), (1, 1, 1, 1, 1)]:
+            with self.subTest(key=key):
+                text = "[Steve]: finally\n"
+                self.assertEqual(self.breaker.recover(KRCCBreaker.encrypt(text, key), ("Alice", "Steve")),
+                                 (key, text))
+
+    def test_speakers_with_same_name_length(self):
+        # "Alice" and "Steve" are both 5 letters, so the first line could be either.
+        text = "[Steve]: Hello Alice\n[Alice]: Hi Steve, see you in class\n"
+        key = (25, 1, 7, 9, 4)
+        self.assertEqual(self.breaker.recover(KRCCBreaker.encrypt(text, key), ("Alice", "Steve")),
+                         (key, text))
+
+    def test_names_always_recovered_even_when_message_is_too_short(self):
+        # Two letters per column cannot pin down a key, but the names still can.
+        text = "[Amy]: hi\n[Bob]: yo\n"
+        result = self.breaker.crack(KRCCBreaker.encrypt(text, (3, 8, 13, 21, 2)), ("Amy", "Bob"))
+        self.assertEqual(result.format_ratio, 1.0)
+        self.assertEqual([line[:6] for line in result.plaintext.splitlines()], ["[Amy]:", "[Bob]:"])
+
+    def test_crib_contradiction_rejects_wrong_k(self):
+        text = "[Juan]: Hey Steve, are we meeting after class?\n[Steve]: Yes, at the library\n"
+        ciphertext = KRCCBreaker.encrypt(text, (4, 17, 9, 22, 11))
+        letters = [c.lower() for c in ciphertext if c.isalpha()]
+        self.assertEqual(self.breaker.crib_guesses(ciphertext, letters, 1, ("Juan", "Steve")), [])
+        self.assertTrue(self.breaker.crib_guesses(ciphertext, letters, 5, ("Juan", "Steve")))
+
+    def test_name_with_digits(self):
+        self.assertTrue(KRCCBreaker.name_fits("user2", "abcd2"))
+        self.assertFalse(KRCCBreaker.name_fits("user2", "abcde"))
+        self.assertFalse(KRCCBreaker.name_fits("user2", "abc2"))
+        text = "[user2]: hello there, are we meeting after class today?\n"
+        key = (6, 1, 20, 3, 15)
+        self.assertEqual(self.breaker.recover(KRCCBreaker.encrypt(text, key), ("Amy", "user2")),
+                         (key, text))
+
+    def test_preferred_k_larger_than_text_allows_is_skipped(self):
+        result = KRCCBreaker(preferred_k=(40,)).crack(KRCCBreaker.encrypt(SHORT, (5,)), ("Amy", "Bob"))
+        self.assertEqual(result.plaintext, SHORT)
+
+
 class TestFilesAndCommandLine(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

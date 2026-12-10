@@ -52,9 +52,17 @@ class BreakResult:
 
 
 class KRCCBreaker:
-    def __init__(self, words_path: str | Path = DEFAULT_WORDS_PATH, max_k: int = 12):
+    def __init__(self, words_path: str | Path = DEFAULT_WORDS_PATH, max_k: int = 12,
+                 preferred_k: tuple[int, ...] = ()):
+        """preferred_k: values of k to try first (the messenger uses (5, 1)).
+
+        If one of them gives a confident result (every line starts with one of
+        the filename's speakers and most words are English), the search stops
+        there instead of trying every k up to max_k.
+        """
         self.words = CipherBreaker.load_words(words_path)
         self.max_k = max_k
+        self.preferred_k = tuple(preferred_k)
 
     # ---------- k-RCC math ----------
     @staticmethod
@@ -110,11 +118,13 @@ class KRCCBreaker:
                 hits += 1
         return hits / len(lines)
 
-    def word_ratio(self, text: str) -> float:
+    def word_ratio(self, text: str, speakers: tuple[str, ...] = ()) -> float:
+        """Fraction of words that are English or one of the speakers' names."""
         words = [w.lower() for w in WORD_PATTERN.findall(text)]
         if not words:
             return 0.0
-        return sum(w in self.words for w in words) / len(words)
+        names = {s.lower() for s in speakers}
+        return sum(w in self.words or w in names for w in words) / len(words)
 
     @staticmethod
     def chi_squared(letters: list[str]) -> float:
@@ -129,10 +139,96 @@ class KRCCBreaker:
 
     def score(self, text: str, speakers: tuple[str, ...] = ()) -> tuple[float, float]:
         letters = [c.lower() for c in text if c.isascii() and c.isalpha()]
-        return (self.format_ratio(text, speakers) + self.word_ratio(text),
+        return (self.format_ratio(text, speakers) + self.word_ratio(text, speakers),
                 -self.chi_squared(letters))
 
     # ---------- attack ----------
+    @staticmethod
+    def name_fits(name: str, cipher_name: str) -> bool:
+        """Could cipher_name be name encrypted? Same length, digits in the same places."""
+        return len(name) == len(cipher_name) and all(
+            (a.isdigit() and a == b) or (a.isalpha() and b.isalpha())
+            for a, b in zip(name, cipher_name))
+
+    @staticmethod
+    def name_constraints(name: str, cipher_name: str, start: int, k: int) -> dict[int, set[int]]:
+        """Shifts allowed in each column if cipher_name is name encrypted.
+
+        The name letter at letter index i means m * s_j = (cipher - plain)
+        mod 26, with column j = i % k and m = i // k + 1.
+        """
+        allowed: dict[int, set[int]] = {}
+        pos = start
+        for plain, cipher in zip(name.lower(), cipher_name.lower()):
+            if not plain.isalpha():
+                continue
+            j, m = pos % k, pos // k + 1
+            diff = (ord(cipher) - ord(plain)) % ALPHABET_SIZE
+            shifts = {s for s in range(ALPHABET_SIZE) if (m * s - diff) % ALPHABET_SIZE == 0}
+            allowed[j] = allowed.get(j, shifts) & shifts
+            pos += 1
+        return allowed
+
+    def name_lines(self, ciphertext: str, speakers: tuple[str, ...]):
+        """(first letter index, cipher name, speakers that fit) for each line."""
+        index = 0
+        for line in ciphertext.split("\n"):
+            match = LEADING_NAME.match(line)
+            if match:
+                fits = [s for s in speakers if self.name_fits(s, match.group(1))]
+                if fits:
+                    start = index + sum(c.isascii() and c.isalpha() for c in line[:match.start(1)])
+                    yield start, match.group(1), fits
+            index += sum(c.isascii() and c.isalpha() for c in line)
+
+    def crib_guesses(self, ciphertext: str, letters: list[str], k: int,
+                     speakers: tuple[str, ...]) -> list[list[int]]:
+        """Starting keys from known plaintext: each line starts with a speaker's name.
+
+        Encryption leaves brackets, colons and newlines alone, so the position
+        and length of every line's name are visible. We try each speaker for
+        the first line; on later lines we keep the speakers that agree with
+        what is already known. A contradiction means this k is wrong, so that
+        start is dropped.
+        """
+        lines = list(self.name_lines(ciphertext, speakers))
+        if not lines:
+            return []
+        guess = self.column_guess(letters, k)
+        starts = []
+        first_start, first_cipher, first_fits = lines[0]
+        for first_name in first_fits:
+            options = [set(range(ALPHABET_SIZE)) for _ in range(k)]
+            consistent = True
+            for number, (start, cipher_name, fits) in enumerate(lines):
+                names = [first_name] if number == 0 else fits
+                agreeing = []
+                for name in names:
+                    allowed = self.name_constraints(name, cipher_name, start, k)
+                    if all(options[j] & shifts for j, shifts in allowed.items()):
+                        agreeing.append(allowed)
+                if not agreeing:
+                    consistent = False
+                    break
+                for j in set().union(*agreeing):
+                    union = set().union(*(a[j] for a in agreeing if j in a))
+                    if all(j in a for a in agreeing):
+                        options[j] &= union
+            if consistent:
+                starts.append([guess[j] if guess[j] in options[j] else min(options[j])
+                               for j in range(k)])
+        return starts
+
+    def candidate_keys(self, ciphertext: str, letters: list[str], k: int,
+                       speakers: tuple[str, ...]):
+        """Polish each starting key (frequency guess, name cribs); return the best."""
+        starts = [self.column_guess(letters, k)]
+        if speakers:
+            starts += [crib for crib in self.crib_guesses(ciphertext, letters, k, speakers)
+                       if crib not in starts]
+        return max((self.polish(ciphertext, start, speakers) for start in starts),
+                   key=lambda found: found[1])
+
     def column_guess(self, letters: list[str], k: int) -> list[int]:
         """Best shift for each column on letter frequencies alone."""
         key = []
@@ -165,19 +261,43 @@ class KRCCBreaker:
         # Need a few letters per column, or a large k just memorizes noise.
         max_k = max(1, min(self.max_k, len(letters) // 4))
 
+        def result(key):
+            plaintext = self.decrypt(ciphertext, key)
+            return BreakResult(
+                k=len(key), key=tuple(key), plaintext=plaintext,
+                seconds=time.perf_counter() - start,
+                word_ratio=self.word_ratio(plaintext, speakers),
+                format_ratio=self.format_ratio(plaintext, speakers),
+            )
+
+        # Fast path: our own files use known k values, and the speaker names
+        # from the filename make a correct guess easy to recognize. The names
+        # also pin down the key, so even a one-word message can be read: these
+        # k values are not limited by the letters-per-column rule above.
+        tried = set()
+        if speakers:
+            for k in self.preferred_k:
+                if 1 <= k <= min(self.max_k, len(letters)) and k not in tried:
+                    tried.add(k)
+                    key, _ = self.candidate_keys(ciphertext, letters, k, speakers)
+                    guess = result(key)
+                    if guess.format_ratio == 1.0 and guess.word_ratio >= 0.5:
+                        return guess
+
         best_key, best_score = [0], None
         for k in range(1, max_k + 1):
-            key, score = self.polish(ciphertext, self.column_guess(letters, k), speakers)
+            key, score = self.candidate_keys(ciphertext, letters, k, speakers)
             if best_score is None or score > best_score:  # strict: smaller k wins ties
                 best_key, best_score = key, score
+        return result(best_key)
 
-        plaintext = self.decrypt(ciphertext, best_key)
-        return BreakResult(
-            k=len(best_key), key=tuple(best_key), plaintext=plaintext,
-            seconds=time.perf_counter() - start,
-            word_ratio=self.word_ratio(plaintext),
-            format_ratio=self.format_ratio(plaintext, speakers),
-        )
+    def recover(self, ciphertext: str, speakers: tuple[str, ...] = ()):
+        """(key, plaintext): the interface ConversationManager expects.
+
+        A k = 1 key is returned as a plain int, like the Project 2 breaker.
+        """
+        found = self.crack(ciphertext, speakers)
+        return (found.key[0] if found.k == 1 else found.key), found.plaintext
 
     def crack_file(self, path: str | Path) -> BreakResult:
         path = Path(path)

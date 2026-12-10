@@ -18,9 +18,16 @@ class KRotatingCaesarCipher:
         return tuple(keys)
 
     def random_keys(self, previous=None):
-        """Uniform nonzero keys, excluding the previous complete tuple."""
+        """Uniform nonzero keys, excluding the previous complete tuple.
+
+        A previous key for a different k (e.g. the single shift of an old k=1
+        conversation) cannot repeat, so it is ignored instead of rejected.
+        """
         if previous is not None:
-            previous = self.validate_keys(previous)
+            try:
+                previous = self.validate_keys(previous)
+            except ValueError:
+                previous = None
         while True:
             keys = tuple(self._rng.randrange(1, 26) for _ in range(self.k))
             if keys != previous:

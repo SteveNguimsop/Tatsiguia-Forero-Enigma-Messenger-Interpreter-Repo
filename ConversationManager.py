@@ -5,31 +5,46 @@ conversation "exists" exactly when its [User1]-[User2].txt file exists in the
 repo folder.
 
 File format (from Individual Project 1), one message per line, then the whole
-file is encrypted with a Rotating Caesar Cipher using a random shift:
+file is encrypted:
 
     [Alice]: Hi Bob
     [Bob]: Hey Alice
+
+Project 3: by default every save uses a 5-Rotating Caesar Cipher with new
+random keys (k = 5, see README-Tatsiguia-Forero.txt). Keys are never stored, so
+reading uses KRCCBreaker's column attack, which also reads older k = 1 files.
 """
 
 from pathlib import Path
 
 from CipherBreaker import CipherBreaker
-from RotatingCaesarCipher import RotatingCaesarCipher
+from KRCCBreaker import KRCCBreaker
+from KRotatingCaesarCipher import KRotatingCaesarCipher
 from UserValidator import UserValidator
+
+DEFAULT_K = 5        # minimum k whose exhaustive search takes over 3 minutes
+LEGACY_K = 1         # Group Project 2 conversations
 
 
 class ConversationManager:
-    def __init__(self, repo_path: str | Path,
-                 cipher: RotatingCaesarCipher | None = None,
-                 breaker: CipherBreaker | None = None,
+    def __init__(self, repo_path: str | Path, cipher=None, breaker=None,
                  validator: UserValidator | None = None):
+        """With no cipher, use k-RCC (k = 5) and the column-attack breaker.
+
+        Passing a Project 2 RotatingCaesarCipher (and no breaker) keeps the old
+        single-shift behaviour, which the Project 2 tests rely on.
+        """
         self.repo_path = Path(repo_path).resolve()
-        self.cipher = cipher or RotatingCaesarCipher()
-        self.breaker = breaker or CipherBreaker(self.cipher)
+        if cipher is None:
+            self.cipher = KRotatingCaesarCipher(DEFAULT_K)
+            self.breaker = breaker or KRCCBreaker(preferred_k=(DEFAULT_K, LEGACY_K))
+        else:
+            self.cipher = cipher
+            self.breaker = breaker or CipherBreaker(cipher)
         self.validator = validator or UserValidator()
         self.current_filename: str | None = None
         self.current_text = ""
-        self.last_shift: int | None = None
+        self.last_shift = None   # int (k = 1) or tuple of k keys
 
     def conversation_path(self, filename: str) -> Path:
         self.validator.users_from_filename(filename)  # rejects bad names / paths
@@ -70,7 +85,9 @@ class ConversationManager:
         if path.is_file():
             ciphertext = self.read_file(path)
             speakers = self.validator.users_from_filename(filename)
-            self.last_shift, self.current_text = self.breaker.crack(ciphertext, speakers)
+            # KRCCBreaker.recover and the older breakers' crack both return (key, text).
+            recover = getattr(self.breaker, "recover", self.breaker.crack)
+            self.last_shift, self.current_text = recover(ciphertext, speakers)
         else:
             self.repo_path.mkdir(parents=True, exist_ok=True)
             self.write_file(path, "")
